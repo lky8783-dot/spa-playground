@@ -1,0 +1,5825 @@
+<!DOCTYPE html>
+<html lang="ko" data-framework="vue3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPA 치트시트</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">SPA 치트시트</span>
+  <nav class="switch" aria-label="프레임워크">
+    <a data-fw="vue2">Vue 2</a><a data-fw="vue3">Vue 3</a><a data-fw="react">React</a>
+  </nav>
+  <div class="picker">
+    <button id="prev" type="button" aria-label="이전 예제">←</button>
+    <button id="pick" type="button" aria-expanded="false" aria-controls="panel"><span>예제 선택</span> ▾</button>
+    <button id="next" type="button" aria-label="다음 예제">→</button>
+    <div id="panel" hidden>
+      <input id="search" type="search" placeholder="예제 이름이나 코드로 검색" aria-label="예제 이름이나 코드로 검색">
+      <div id="list"></div>
+    </div>
+  </div>
+  <button id="compare-open" type="button">문법 비교</button>
+</header>
+<main id="view"></main>
+<dialog id="compare" aria-labelledby="compare-title">
+  <div class="dialog-head"><h2 id="compare-title">문법 비교</h2><form method="dialog"><button>닫기</button></form></div>
+  <div class="scroll"><table>
+    <thead><tr><th>하는 일</th><th>Vue 2</th><th>Vue 3</th><th>React</th></tr></thead>
+    <tbody id="compare-body"></tbody>
+  </table></div>
+</dialog>
+
+<!--
+  예제 원본입니다. 아래 블록을 고치고 새로고침하면 반영됩니다.
+  data-example 값은 assets/catalog.js의 id와 같아야 합니다. 같은 id로 여러 파일을 둘 수 있고, 첫 파일이 먼저 보입니다.
+  새 예제는 세 프레임워크에 모두 넣어 주세요. 시작 파일은 App.vue 또는 App.jsx입니다.
+  예제 안에서 script 태그를 닫을 때는 역슬래시를 넣어 <\/script>로 적습니다. 화면과 복사본에는 정상으로 나옵니다.
+-->
+<script type="text/plain" data-framework="vue2" data-example="text" data-file="App.vue" data-note="v-model.number는 숫자로, v-model.trim은 앞뒤 공백을 지운 값으로 저장합니다. 한글은 조합이 끝난 뒤 반영되므로, 입력 중에도 받으려면 :value와 @input을 쓰세요.">
+<template>
+  <div>
+    <p><input v-model="name" placeholder="이름"></p>
+    <p><input v-model.number="age" type="number" placeholder="나이"></p>
+    <p><input v-model.trim="email" type="email" placeholder="이메일 (공백 제거)"></p>
+    <p><input :value="live" @input="live = $event.target.value" placeholder="한글 즉시 반영"></p>
+    <button @click="name = '홍길동'">이름 채우기</button>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { name: '', age: 20, email: '', live: '' }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="textarea" data-file="App.vue">
+<template>
+  <div>
+    <textarea v-model="memo" :maxlength="max" rows="4" placeholder="메모"></textarea>
+    <p>{{ memo.length }} / {{ max }}자</p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { memo: '', max: 100 }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="checkbox" data-file="App.vue" data-note="true/false 대신 다른 값이 필요하면 true-value와 false-value를 씁니다.">
+<template>
+  <div>
+    <label><input v-model="agree" type="checkbox"> 약관에 동의합니다</label>
+    <label>
+      <input v-model="receive" type="checkbox" true-value="Y" false-value="N"> 알림 받기
+    </label>
+    <p><button :disabled="!agree">다음</button></p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { agree: false, receive: 'N' }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="checkbox-group" data-file="App.vue" data-note="배열을 v-model에 연결하면 체크된 항목의 value가 자동으로 들어가고 빠집니다.">
+<template>
+  <div>
+    <label><input v-model="allChecked" type="checkbox"> 전체 선택</label>
+    <hr>
+    <label v-for="o in options" :key="o.id">
+      <input v-model="selected" type="checkbox" :value="o.id"> {{ o.label }}
+    </label>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      options: [
+        { id: 'vue', label: 'Vue' },
+        { id: 'react', label: 'React' },
+        { id: 'svelte', label: 'Svelte' },
+      ],
+      selected: ['vue'],
+    }
+  },
+  computed: {
+    allChecked: {
+      get() {
+        return this.selected.length === this.options.length
+      },
+      set(checked) {
+        this.selected = checked ? this.options.map((o) => o.id) : []
+      },
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="radio" data-file="App.vue" data-note="문자열이 아닌 값은 :value로 연결해야 원래 타입이 유지됩니다.">
+<template>
+  <div>
+    <p>
+      <label v-for="s in sizes" :key="s">
+        <input v-model="size" type="radio" name="size" :value="s"> {{ s }}
+      </label>
+    </p>
+    <p>
+      <label v-for="n in 3" :key="n">
+        <input v-model="count" type="radio" name="count" :value="n"> {{ n }}개
+      </label>
+    </p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { sizes: ['S', 'M', 'L'], size: 'M', count: 1 }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="select" data-file="App.vue">
+<template>
+  <div>
+    <p>
+      <select v-model="city">
+        <option value="" disabled>시/도 선택</option>
+        <option v-for="(list, name) in regions" :key="name" :value="name">{{ name }}</option>
+      </select>
+      <select v-model="district" :disabled="!city">
+        <option value="" disabled>구 선택</option>
+        <option v-for="d in districts" :key="d" :value="d">{{ d }}</option>
+      </select>
+    </p>
+    <p>
+      <select v-model="tags" multiple size="3">
+        <option>HTML</option>
+        <option>CSS</option>
+        <option>JavaScript</option>
+      </select>
+    </p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      regions: {
+        서울: ['강남구', '마포구', '종로구'],
+        부산: ['해운대구', '수영구'],
+      },
+      city: '',
+      district: '',
+      tags: [],
+    }
+  },
+  computed: {
+    districts() {
+      return this.regions[this.city] || []
+    },
+  },
+  watch: {
+    city() {
+      this.district = ''
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="pickers" data-file="App.vue" data-note="날짜 값은 Date 객체가 아니라 &#x27;YYYY-MM-DD&#x27; 문자열입니다.">
+<template>
+  <div>
+    <p>
+      <input v-model="date" type="date">
+      <input v-model="time" type="time">
+    </p>
+    <p><label><input v-model.number="volume" type="range" min="0" max="100"> {{ volume }}</label></p>
+    <p><label><input v-model="color" type="color"> {{ color }}</label></p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { date: '', time: '09:00', volume: 50, color: '#4c5f7a' }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="file" data-file="App.vue" data-note="파일 입력은 읽기 전용이라 v-model을 쓸 수 없습니다. @change에서 files를 읽으세요.">
+<template>
+  <div>
+    <input type="file" accept="image/*" @change="onChange">
+    <p v-if="file">{{ file.name }} ({{ Math.ceil(file.size / 1024) }}KB)</p>
+    <img v-if="preview" :src="preview" alt="선택한 이미지" style="max-width: 200px">
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { file: null, preview: '' }
+  },
+  beforeDestroy() {
+    URL.revokeObjectURL(this.preview)
+  },
+  methods: {
+    onChange(e) {
+      URL.revokeObjectURL(this.preview)
+      this.file = e.target.files[0] || null
+      this.preview = this.file ? URL.createObjectURL(this.file) : ''
+    },
+    // 서버로 보낼 때
+    // async upload() {
+    //   const form = new FormData()
+    //   form.append('file', this.file)
+    //   await fetch('/api/upload', { method: 'POST', body: form })
+    // },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="validation" data-file="App.vue">
+<template>
+  <form novalidate @submit.prevent="submit">
+    <p>
+      <input v-model.trim="form.email" type="email" placeholder="이메일">
+      <br><small v-if="errors.email" style="color: crimson">{{ errors.email }}</small>
+    </p>
+    <p>
+      <input v-model="form.password" type="password" placeholder="비밀번호" autocomplete="off">
+      <br><small v-if="errors.password" style="color: crimson">{{ errors.password }}</small>
+    </p>
+    <button>제출</button>
+    <span v-if="done">통과했습니다.</span>
+  </form>
+</template>
+
+<script>
+export default {
+  data() {
+    return { form: { email: '', password: '' }, errors: {}, done: false }
+  },
+  methods: {
+    validate() {
+      const e = {}
+      if (!/^\S+@\S+\.\S+$/.test(this.form.email)) e.email = '이메일 형식을 확인해 주세요.'
+      if (this.form.password.length < 8) e.password = '8자 이상 입력해 주세요.'
+      this.errors = e
+      return Object.keys(e).length === 0
+    },
+    submit() {
+      this.done = this.validate()
+      // if (this.done) fetch('/api/login', { method: 'POST', body: JSON.stringify(this.form) })
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="dynamic-fields" data-file="App.vue" data-note="key에 배열 순번을 쓰면 중간 행을 지울 때 입력값이 섞일 수 있습니다. 고유 id를 쓰세요.">
+<template>
+  <div>
+    <p v-for="row in rows" :key="row.id">
+      <input v-model="row.name" placeholder="품목" size="10">
+      <input v-model.number="row.qty" type="number" min="1" style="width: 70px">
+      <button :disabled="rows.length === 1" @click="remove(row.id)">삭제</button>
+    </p>
+    <button @click="add">행 추가</button>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { nextId: 2, rows: [{ id: 1, name: '', qty: 1 }] }
+  },
+  methods: {
+    add() {
+      this.rows.push({ id: this.nextId++, name: '', qty: 1 })
+    },
+    remove(id) {
+      this.rows = this.rows.filter((r) => r.id !== id)
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="props" data-file="App.vue" data-note="자식은 props를 직접 바꾸지 않습니다. 바꿔야 하면 부모에게 알리세요.">
+<template>
+  <div>
+    <input v-model="name">
+    <button @click="age++">나이 +1</button>
+    <UserCard :name="name" :age="age" />
+  </div>
+</template>
+
+<script>
+import UserCard from './UserCard.vue'
+
+export default {
+  components: { UserCard },
+  data() {
+    return { name: '김철수', age: 30 }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="props" data-file="UserCard.vue">
+<template>
+  <p>자식이 받은 값: <b>{{ name }}</b>, {{ age }}세</p>
+</template>
+
+<script>
+export default {
+  props: {
+    name: { type: String, required: true },
+    age: { type: Number, default: 0 },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="emit" data-file="App.vue">
+<template>
+  <div>
+    <AddForm @add="onAdd" />
+    <ul>
+      <li v-for="(m, i) in messages" :key="i">{{ m }}</li>
+    </ul>
+  </div>
+</template>
+
+<script>
+import AddForm from './AddForm.vue'
+
+export default {
+  components: { AddForm },
+  data() {
+    return { messages: [] }
+  },
+  methods: {
+    onAdd(text) {
+      this.messages.push(text)
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="emit" data-file="AddForm.vue">
+<template>
+  <form @submit.prevent="submit">
+    <input v-model.trim="text" placeholder="부모에게 보낼 글">
+    <button>보내기</button>
+  </form>
+</template>
+
+<script>
+export default {
+  data() {
+    return { text: '' }
+  },
+  methods: {
+    submit() {
+      if (!this.text) return
+      this.$emit('add', this.text)
+      this.text = ''
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="two-way" data-file="App.vue" data-note="Vue 2의 v-model은 value prop과 input 이벤트를 씁니다. 두 번째 값부터는 .sync로 연결합니다. Vue 3에서는 .sync가 없어지고 v-model:city로 바뀌었습니다.">
+<template>
+  <BaseInput v-model="nickname" :city.sync="city" />
+</template>
+
+<script>
+import BaseInput from './BaseInput.vue'
+
+export default {
+  components: { BaseInput },
+  data() {
+    return { nickname: '초기값', city: '서울' }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="two-way" data-file="BaseInput.vue">
+<template>
+  <div>
+    <p><label>닉네임 <input :value="value" @input="$emit('input', $event.target.value)"></label></p>
+    <p><label>도시 <input :value="city" @input="$emit('update:city', $event.target.value)"></label></p>
+  </div>
+</template>
+
+<script>
+export default {
+  props: { value: String, city: String },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="slot" data-file="App.vue" data-note="v-slot과 # 줄임 표기는 Vue 2.6부터 쓸 수 있습니다.">
+<template>
+  <BaseCard :items="['사과', '바나나']">
+    <template #header><b>과일 목록</b></template>
+    <template #item="{ item, index }">{{ index + 1 }}. {{ item }}</template>
+    <template #default>기본 슬롯에 들어가는 내용입니다.</template>
+  </BaseCard>
+</template>
+
+<script>
+import BaseCard from './BaseCard.vue'
+
+export default {
+  components: { BaseCard },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="slot" data-file="BaseCard.vue">
+<template>
+  <div style="border: 1px solid #8888; border-radius: 8px; padding: 12px">
+    <slot name="header">제목 없음</slot>
+    <p v-for="(item, index) in items" :key="item">
+      <slot name="item" :item="item" :index="index">{{ item }}</slot>
+    </p>
+    <slot />
+  </div>
+</template>
+
+<script>
+export default {
+  props: { items: { type: Array, default: () => [] } },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="provide" data-file="App.vue" data-note="Vue 2의 provide는 값 자체를 넘기면 반응하지 않습니다. 객체를 넘기고 그 안의 속성을 바꾸세요.">
+<template>
+  <MiddleBox />
+</template>
+
+<script>
+import MiddleBox from './MiddleBox.vue'
+
+export default {
+  components: { MiddleBox },
+  provide() {
+    return { theme: this.theme, toggleTheme: this.toggle }
+  },
+  data() {
+    return { theme: { mode: 'light' } }
+  },
+  methods: {
+    toggle() {
+      this.theme.mode = this.theme.mode === 'light' ? 'dark' : 'light'
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="provide" data-file="MiddleBox.vue">
+<template>
+  <div>중간 컴포넌트 (아무것도 전달하지 않음) <DeepChild /></div>
+</template>
+
+<script>
+import DeepChild from './DeepChild.vue'
+
+export default {
+  components: { DeepChild },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="provide" data-file="DeepChild.vue">
+<template>
+  <p>테마: <b>{{ theme.mode }}</b> <button @click="toggleTheme">바꾸기</button></p>
+</template>
+
+<script>
+export default {
+  inject: ['theme', 'toggleTheme'],
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="ref" data-file="App.vue" data-note="$refs는 화면에 나타난 뒤에만 쓸 수 있습니다. v-if로 막 나타난 요소는 this.$nextTick() 안에서 접근하세요.">
+<template>
+  <div>
+    <p>
+      <input ref="input" placeholder="여기에 포커스">
+      <button @click="$refs.input.focus()">포커스</button>
+    </p>
+    <CounterBox ref="counter" />
+    <button @click="$refs.counter.reset()">부모에서 초기화</button>
+  </div>
+</template>
+
+<script>
+import CounterBox from './CounterBox.vue'
+
+export default {
+  components: { CounterBox },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="ref" data-file="CounterBox.vue">
+<template>
+  <p>자식 카운트: {{ count }} <button @click="count++">+1</button></p>
+</template>
+
+<script>
+export default {
+  data() {
+    return { count: 0 }
+  },
+  methods: {
+    reset() {
+      this.count = 0
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="store" data-file="App.vue" data-note="Vue.observable은 Vue 2.6부터 쓸 수 있습니다. 기존 Vue 2 프로젝트에서는 Vuex를 쓰는 경우가 많습니다.">
+<template>
+  <div>
+    <CartBadge />
+    <button @click="add('사과')">사과 담기</button>
+    <button @click="add('우유')">우유 담기</button>
+    <button @click="clear">비우기</button>
+  </div>
+</template>
+
+<script>
+import { cart, add, clear } from './cart.js'
+import CartBadge from './CartBadge.vue'
+
+export default {
+  components: { CartBadge },
+  computed: {
+    items: () => cart.items,
+  },
+  methods: { add, clear },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="store" data-file="CartBadge.vue">
+<template>
+  <p>장바구니 <b>{{ items.length }}</b>개: {{ items.join(', ') || '비어 있음' }}</p>
+</template>
+
+<script>
+import { cart } from './cart.js'
+
+export default {
+  computed: {
+    items: () => cart.items,
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="store" data-file="cart.js">
+import Vue from 'vue'
+
+export const cart = Vue.observable({ items: [] })
+
+export function add(name) {
+  cart.items.push(name)
+}
+
+export function clear() {
+  cart.items = []
+}
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="condition" data-file="App.vue" data-note="v-if는 요소를 만들고 없앱니다. v-show는 display만 바꾸므로 자주 여닫는 화면에 알맞습니다.">
+<template>
+  <div>
+    <select v-model="status">
+      <option>loading</option>
+      <option>success</option>
+      <option>error</option>
+    </select>
+    <p v-if="status === 'loading'">불러오는 중</p>
+    <p v-else-if="status === 'success'">완료했습니다</p>
+    <p v-else>문제가 생겼습니다</p>
+
+    <button @click="visible = !visible">v-show 전환</button>
+    <p v-show="visible">숨겨도 DOM에 남아 있습니다</p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { status: 'loading', visible: true }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="list" data-file="App.vue" data-note="Vue 2는 todos[0] = 값 또는 새 속성 추가를 감지하지 못합니다. this.$set(todos, 0, 값)을 쓰세요.">
+<template>
+  <div>
+    <form @submit.prevent="add">
+      <input v-model.trim="text" placeholder="할 일">
+      <button>추가</button>
+    </form>
+    <p v-for="todo in todos" :key="todo.id">
+      <input v-model="todo.done" type="checkbox" :aria-label="todo.text">
+      <template v-if="editingId === todo.id">
+        <input v-model="todo.text" @keyup.enter="editingId = null">
+        <button @click="editingId = null">저장</button>
+      </template>
+      <template v-else>
+        <span :style="{ textDecoration: todo.done ? 'line-through' : 'none' }">{{ todo.text }}</span>
+        <button @click="editingId = todo.id">수정</button>
+        <button @click="remove(todo.id)">삭제</button>
+      </template>
+    </p>
+    <p v-if="todos.length === 0">할 일이 없습니다.</p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      nextId: 3,
+      text: '',
+      editingId: null,
+      todos: [
+        { id: 1, text: '장보기', done: false },
+        { id: 2, text: '운동하기', done: true },
+      ],
+    }
+  },
+  methods: {
+    add() {
+      if (!this.text) return
+      this.todos.push({ id: this.nextId++, text: this.text, done: false })
+      this.text = ''
+    },
+    remove(id) {
+      this.todos = this.todos.filter((t) => t.id !== id)
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="class-style" data-file="App.vue">
+<template>
+  <div>
+    <label><input v-model="active" type="checkbox"> 활성</label>
+    <label><input v-model.number="size" type="range" min="12" max="32"> {{ size }}px</label>
+    <select v-model="variant">
+      <option>info</option>
+      <option>danger</option>
+    </select>
+    <p :class="['box', `box-${variant}`, { 'box-active': active }]" :style="{ fontSize: size + 'px' }">
+      미리보기
+    </p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { active: true, size: 18, variant: 'info' }
+  },
+}
+<\/script>
+
+<style>
+.box { padding: 10px; border: 2px solid transparent; }
+.box-info { color: #1c6fb8; }
+.box-danger { color: #c62828; }
+.box-active { border-color: currentColor; }
+</style>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="event" data-file="App.vue" data-note="컴포넌트에 기본 이벤트를 걸 때는 @click.native가 필요합니다. Vue 3에서는 .native가 없어졌습니다.">
+<template>
+  <div>
+    <p><input placeholder="입력 후 엔터" @keydown.enter="onEnter"></p>
+    <button @click="write('인자 전달')">인자 전달</button>
+    <button @click="write(`좌표 ${$event.clientX}, ${$event.clientY}`)">이벤트 객체</button>
+    <p><a href="https://example.com" @click.prevent="write('이동 막음')">기본 동작 막기</a></p>
+    <div style="padding: 10px; border: 1px dashed" @click="write('바깥 클릭')">
+      바깥 <button @click.stop="write('안쪽만 클릭')">전파 막기</button>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { log: [] }
+  },
+  methods: {
+    write(msg) {
+      this.log = [msg, ...this.log].slice(0, 5)
+    },
+    onEnter(e) {
+      if (e.isComposing) return // 한글 조합 확정용 엔터는 건너뜁니다.
+      this.write(`엔터: ${e.target.value}`)
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="computed" data-file="App.vue" data-note="computed는 의존하는 값이 바뀔 때만 다시 계산합니다.">
+<template>
+  <div>
+    <p>
+      <input v-model.number="price" type="number" step="1000" style="width: 110px"> ×
+      <input v-model.number="qty" type="number" min="1" style="width: 70px">
+    </p>
+    <label><input v-model="coupon" type="checkbox"> 10% 할인</label>
+    <p>합계 <b>{{ total.toLocaleString() }}원</b></p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { price: 12000, qty: 2, coupon: false }
+  },
+  computed: {
+    subtotal() {
+      return this.price * this.qty
+    },
+    total() {
+      return this.coupon ? this.subtotal * 0.9 : this.subtotal
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="watch" data-file="App.vue">
+<template>
+  <div>
+    <p><input v-model="keyword" placeholder="검색어"></p>
+    <p><input v-model="form.name" placeholder="이름"></p>
+    <p><input v-model="form.address.city" placeholder="도시"></p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { keyword: '', form: { name: '', address: { city: '' } }, log: [] }
+  },
+  watch: {
+    keyword(now, before) {
+      this.write(`검색어: "${before}" → "${now}"`)
+    },
+    'form.name'(now) {
+      this.write(`이름: ${now}`)
+    },
+    'form.address': {
+      deep: true,
+      // immediate: true  → 처음에도 한 번 실행
+      handler() {
+        this.write('주소 안쪽이 바뀜')
+      },
+    },
+  },
+  methods: {
+    write(msg) {
+      this.log = [msg, ...this.log].slice(0, 4)
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="lifecycle" data-file="App.vue" data-note="Vue 3에서는 beforeDestroy가 beforeUnmount로, destroyed가 unmounted로 바뀌었습니다.">
+<template>
+  <div>
+    <button @click="show = !show">{{ show ? '없애기' : '나타내기' }}</button>
+    <TimerBox v-if="show" />
+  </div>
+</template>
+
+<script>
+import TimerBox from './TimerBox.vue'
+
+export default {
+  components: { TimerBox },
+  data() {
+    return { show: true }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="lifecycle" data-file="TimerBox.vue">
+<template>
+  <p>{{ seconds }}초 지났습니다</p>
+</template>
+
+<script>
+export default {
+  data() {
+    return { seconds: 0 }
+  },
+  created() {
+    // 데이터가 준비됐고 DOM은 아직 없습니다.
+  },
+  mounted() {
+    this.timer = setInterval(() => this.seconds++, 1000)
+  },
+  updated() {
+    // 화면이 갱신된 뒤 실행됩니다.
+  },
+  beforeDestroy() {
+    clearInterval(this.timer)
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="tabs" data-file="App.vue" data-note="탭을 옮겨도 입력값을 유지하려면 v-show를 쓰거나 keep-alive로 감쌉니다.">
+<template>
+  <div>
+    <div role="tablist">
+      <button
+        v-for="t in tabs" :key="t.id" role="tab"
+        :aria-selected="String(current === t.id)"
+        :style="{ fontWeight: current === t.id ? 700 : 400 }"
+        @click="current = t.id"
+      >{{ t.label }}</button>
+    </div>
+    <p role="tabpanel">{{ currentTab.text }}</p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      tabs: [
+        { id: 'info', label: '정보', text: '상품 정보입니다.' },
+        { id: 'review', label: '후기', text: '후기 12개가 있습니다.' },
+        { id: 'qna', label: '문의', text: '문의 내역입니다.' },
+      ],
+      current: 'info',
+    }
+  },
+  computed: {
+    currentTab() {
+      return this.tabs.find((t) => t.id === this.current)
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="accordion" data-file="App.vue">
+<template>
+  <div>
+    <div v-for="item in items" :key="item.id">
+      <button :aria-expanded="String(openId === item.id)" @click="toggle(item.id)">
+        {{ openId === item.id ? '−' : '+' }} {{ item.q }}
+      </button>
+      <p v-if="openId === item.id">{{ item.a }}</p>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      items: [
+        { id: 1, q: '배송은 얼마나 걸리나요?', a: '보통 2~3일 걸립니다.' },
+        { id: 2, q: '환불할 수 있나요?', a: '7일 안에 신청하세요.' },
+      ],
+      openId: 1,
+    }
+  },
+  methods: {
+    toggle(id) {
+      this.openId = this.openId === id ? null : id
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="modal" data-file="App.vue" data-note="Vue 2에는 Teleport가 없어서 mounted에서 요소를 body로 직접 옮깁니다.">
+<template>
+  <div>
+    <button @click="open = true">모달 열기</button>
+    <p>{{ result }}</p>
+    <BaseModal v-if="open" @close="open = false">
+      <h3>저장할까요?</h3>
+      <button @click="confirm">확인</button>
+      <button @click="open = false">취소</button>
+    </BaseModal>
+  </div>
+</template>
+
+<script>
+import BaseModal from './BaseModal.vue'
+
+export default {
+  components: { BaseModal },
+  data() {
+    return { open: false, result: '' }
+  },
+  methods: {
+    confirm() {
+      this.result = '확인함'
+      this.open = false
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="modal" data-file="BaseModal.vue">
+<template>
+  <div class="backdrop" @click.self="$emit('close')">
+    <div class="modal" role="dialog" aria-modal="true"><slot /></div>
+  </div>
+</template>
+
+<script>
+export default {
+  mounted() {
+    document.body.appendChild(this.$el)
+    window.addEventListener('keydown', this.onKey)
+  },
+  beforeDestroy() {
+    window.removeEventListener('keydown', this.onKey)
+    this.$el.remove()
+  },
+  methods: {
+    onKey(e) {
+      if (e.key === 'Escape') this.$emit('close')
+    },
+  },
+}
+<\/script>
+
+<style>
+.backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgb(0 0 0 / 0.5); }
+.modal { min-width: 280px; padding: 20px; border-radius: 10px; background: #fff; color: #222; }
+</style>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="toast" data-file="App.vue" data-note="Vue 3에서는 toast-enter 클래스 이름이 toast-enter-from으로 바뀌었습니다.">
+<template>
+  <div>
+    <button @click="show('저장했습니다')">저장</button>
+    <button @click="show('삭제했습니다')">삭제</button>
+    <transition-group name="toast" tag="div" class="toasts" role="status">
+      <div v-for="t in toasts" :key="t.id" class="toast">{{ t.text }}</div>
+    </transition-group>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { nextId: 1, toasts: [] }
+  },
+  methods: {
+    show(text) {
+      const id = this.nextId++
+      this.toasts.push({ id, text })
+      setTimeout(() => {
+        this.toasts = this.toasts.filter((t) => t.id !== id)
+      }, 2500)
+    },
+  },
+}
+<\/script>
+
+<style>
+.toasts { position: fixed; right: 20px; bottom: 20px; z-index: 100; }
+.toast { margin-top: 8px; padding: 10px 16px; border-radius: 8px; background: #222; color: #fff; }
+.toast-enter-active, .toast-leave-active { transition: opacity 0.25s; }
+.toast-enter, .toast-leave-to { opacity: 0; }
+</style>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="dropdown" data-file="App.vue">
+<template>
+  <div ref="box" style="position: relative; display: inline-block">
+    <button :aria-expanded="String(open)" @click="open = !open">{{ picked }} ▾</button>
+    <div v-if="open" class="menu">
+      <button v-for="n in ['최신순', '인기순', '가격순']" :key="n" @click="pick(n)">{{ n }}</button>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { open: false, picked: '정렬 방식' }
+  },
+  mounted() {
+    document.addEventListener('click', this.onOutside)
+  },
+  beforeDestroy() {
+    document.removeEventListener('click', this.onOutside)
+  },
+  methods: {
+    pick(name) {
+      this.picked = name
+      this.open = false
+    },
+    onOutside(e) {
+      if (!this.$refs.box.contains(e.target)) this.open = false
+    },
+  },
+}
+<\/script>
+
+<style>
+.menu { position: absolute; z-index: 10; display: grid; min-width: 130px; padding: 6px; border-radius: 8px; background: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 0.25); }
+</style>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="table" data-file="App.vue">
+<template>
+  <div>
+    <input v-model="keyword" placeholder="상품 검색">
+    <table>
+      <thead>
+        <tr>
+          <th><button @click="sort('id')">번호</button></th>
+          <th>이름</th>
+          <th><button @click="sort('price')">가격</button></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="r in visible" :key="r.id">
+          <td>{{ r.id }}</td><td>{{ r.name }}</td><td>{{ r.price.toLocaleString() }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <button :disabled="page === 1" @click="page--">이전</button>
+      {{ page }} / {{ pageCount }}
+      <button :disabled="page === pageCount" @click="page++">다음</button>
+    </p>
+  </div>
+</template>
+
+<script>
+const PER_PAGE = 4
+const rows = Array.from({ length: 13 }, (_, i) => ({
+  id: i + 1, name: `상품 ${i + 1}`, price: ((i * 37) % 13 + 1) * 1000,
+}))
+
+export default {
+  data() {
+    return { keyword: '', sortKey: 'id', asc: true, page: 1 }
+  },
+  computed: {
+    filtered() {
+      const { sortKey, asc } = this
+      return rows
+        .filter((r) => r.name.includes(this.keyword))
+        .sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : -1) * (asc ? 1 : -1))
+    },
+    pageCount() {
+      return Math.max(1, Math.ceil(this.filtered.length / PER_PAGE))
+    },
+    visible() {
+      return this.filtered.slice((this.page - 1) * PER_PAGE, this.page * PER_PAGE)
+    },
+  },
+  watch: {
+    keyword() {
+      this.page = 1
+    },
+  },
+  methods: {
+    sort(key) {
+      this.asc = this.sortKey === key ? !this.asc : true
+      this.sortKey = key
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="fetch" data-file="App.vue" data-note="fetch는 404나 500에서도 예외를 던지지 않으므로 res.ok를 꼭 확인하세요.">
+<template>
+  <div>
+    <button @click="load('/users?_limit=3')">다시 불러오기</button>
+    <button @click="load('/wrong-path')">오류 내기</button>
+    <p v-if="loading">불러오는 중</p>
+    <p v-else-if="error">{{ error }}</p>
+    <ul v-else>
+      <li v-for="u in users" :key="u.id">{{ u.name }}</li>
+    </ul>
+  </div>
+</template>
+
+<script>
+const API = 'https://jsonplaceholder.typicode.com'
+
+export default {
+  data() {
+    return { users: [], loading: false, error: '' }
+  },
+  created() {
+    this.load('/users?_limit=3')
+  },
+  methods: {
+    async load(path) {
+      this.loading = true
+      this.error = ''
+      try {
+        const res = await fetch(API + path)
+        if (!res.ok) throw new Error(`요청 실패 (${res.status})`)
+        this.users = await res.json()
+      } catch (e) {
+        this.error = e.message
+      } finally {
+        this.loading = false
+      }
+    },
+    // POST
+    // await fetch(API + '/users', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify({ name: '홍길동' }),
+    // })
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="debounce" data-file="App.vue">
+<template>
+  <div>
+    <input v-model="keyword" placeholder="빠르게 입력해 보세요">
+    <p>검색한 단어: {{ searched || '없음' }} (호출 {{ calls }}번)</p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { keyword: '', searched: '', calls: 0 }
+  },
+  watch: {
+    keyword(value) {
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        this.searched = value
+        this.calls++ // 여기서 API를 호출합니다.
+      }, 500)
+    },
+  },
+  beforeDestroy() {
+    clearTimeout(this.timer)
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="storage" data-file="App.vue">
+<template>
+  <div>
+    <p><input v-model="settings.nickname" placeholder="닉네임"></p>
+    <label><input v-model="settings.dark" type="checkbox"> 다크 모드</label>
+    <p>새로고침해도 그대로 남습니다.</p>
+  </div>
+</template>
+
+<script>
+const KEY = 'demo-settings-vue2'
+
+export default {
+  data() {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null')
+    return { settings: saved || { nickname: '', dark: false } }
+  },
+  watch: {
+    settings: {
+      deep: true,
+      handler(value) {
+        localStorage.setItem(KEY, JSON.stringify(value))
+      },
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="reuse" data-file="App.vue" data-note="Vue 2에서는 믹스인으로 로직을 공유합니다. 이름이 겹치면 컴포넌트 쪽 값이 우선합니다.">
+<template>
+  <p>
+    <button @click="decrease">−</button> {{ count }} <button @click="increase">+</button>
+  </p>
+</template>
+
+<script>
+import counterMixin from './counterMixin.js'
+
+export default {
+  mixins: [counterMixin],
+  data() {
+    return { count: 5 } // 믹스인의 초기값 0을 덮어씁니다.
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="reuse" data-file="counterMixin.js">
+export default {
+  data() {
+    return { count: 0 }
+  },
+  methods: {
+    increase() {
+      this.count++
+    },
+    decrease() {
+      this.count--
+    },
+  },
+}
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="router" data-file="App.vue" data-note="보통은 main.js의 new Vue({ router, render: h =&gt; h(App) })에 등록합니다. 이 페이지의 주소를 바꾸지 않으려고 abstract 모드를 썼으니, 실제로는 mode: &#x27;history&#x27;로 바꾸세요.">
+<template>
+  <div>
+    <nav>
+      <router-link to="/">홈</router-link> |
+      <router-link to="/users/1">사용자 1</router-link> |
+      <router-link to="/nothing">없는 주소</router-link>
+    </nav>
+    <router-view />
+    <button @click="$router.push({ name: 'user', params: { id: 2 }, query: { tab: 'info' } })">
+      코드로 이동
+    </button>
+    <p>현재 주소: {{ $route.fullPath }}</p>
+  </div>
+</template>
+
+<script>
+import router from './router.js'
+
+export default {
+  router, // main.js에 등록했다면 이 줄과 위 import를 지우세요.
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="router" data-file="router.js">
+import Vue from 'vue'
+import VueRouter from 'vue-router'
+import HomePage from './HomePage.vue'
+import UserPage from './UserPage.vue'
+import NotFound from './NotFound.vue'
+
+Vue.use(VueRouter)
+
+const router = new VueRouter({
+  mode: 'abstract', // 실제 프로젝트: 'history'
+  routes: [
+    { path: '/', component: HomePage },
+    { path: '/users/:id', name: 'user', component: UserPage, props: true },
+    { path: '*', component: NotFound },
+  ],
+})
+
+// 로그인 확인 같은 공통 처리
+// router.beforeEach((to, from, next) => {
+//   if (to.meta.auth && !loggedIn) next('/login')
+//   else next()
+// })
+
+router.replace('/') // abstract 모드에서만 필요합니다.
+export default router
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="router" data-file="HomePage.vue">
+<template>
+  <p>홈 화면입니다.</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="router" data-file="UserPage.vue">
+<template>
+  <p>사용자 번호: {{ id }}</p>
+</template>
+
+<script>
+export default {
+  props: { id: [String, Number] },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="router" data-file="NotFound.vue">
+<template>
+  <p>페이지를 찾을 수 없습니다.</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="scratch" data-file="App.vue">
+<template>
+  <div>
+    <input v-model="value" placeholder="여기서 시작하세요">
+    <p>{{ value }}</p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { value: '' }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="form-logic" data-file="App.vue">
+<template>
+  <p v-if="done">가입했습니다.</p>
+  <form v-else novalidate @submit.prevent="submit">
+    <p v-for="f in fields" :key="f.name">
+      <input
+        v-model="values[f.name]" :type="f.type" :placeholder="f.label" autocomplete="off"
+        @blur="touch(f.name)"
+      >
+      <br><small v-if="touched[f.name] && errors[f.name]" style="color: crimson">{{ errors[f.name] }}</small>
+    </p>
+    <button :disabled="submitting">{{ submitting ? '처리 중' : '가입' }}</button>
+  </form>
+</template>
+
+<script>
+import { signUp } from './fakeApi.js'
+import { createFormMixin } from './formMixin.js'
+
+export default {
+  mixins: [
+    createFormMixin({
+      initial: { email: '', password: '', confirm: '' },
+      rules: {
+        email: (v) => !/^\S+@\S+\.\S+$/.test(v) && '이메일 형식을 확인해 주세요.',
+        password: (v) => v.length < 8 && '8자 이상 입력해 주세요.',
+        confirm: (v, all) => v !== all.password && '비밀번호가 서로 다릅니다.',
+      },
+    }),
+  ],
+  data() {
+    return {
+      done: false,
+      fields: [
+        { name: 'email', label: '이메일', type: 'email' },
+        { name: 'password', label: '비밀번호', type: 'password' },
+        { name: 'confirm', label: '비밀번호 확인', type: 'password' },
+      ],
+    }
+  },
+  methods: {
+    // 믹스인의 submit이 검증을 통과한 뒤 호출합니다.
+    async onSubmit(data) {
+      await signUp(data)
+      this.done = true
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="form-logic" data-file="formMixin.js">
+export function createFormMixin({ initial, rules }) {
+  return {
+    data() {
+      return { values: { ...initial }, touched: {}, serverErrors: {}, submitting: false }
+    },
+    computed: {
+      clientErrors() {
+        const result = {}
+        for (const [name, rule] of Object.entries(rules)) {
+          const message = rule(this.values[name], this.values)
+          if (message) result[name] = message
+        }
+        return result
+      },
+      errors() {
+        return { ...this.serverErrors, ...this.clientErrors }
+      },
+    },
+    watch: {
+      // 값을 고치면 이전 서버 오류를 지웁니다.
+      values: { deep: true, handler() { this.serverErrors = {} } },
+    },
+    methods: {
+      touch(name) {
+        this.$set(this.touched, name, true) // 새 속성은 $set으로 넣어야 반응합니다.
+      },
+      async submit() {
+        Object.keys(rules).forEach(this.touch)
+        if (this.submitting || Object.keys(this.clientErrors).length) return
+        this.submitting = true
+        try {
+          await this.onSubmit({ ...this.values })
+        } catch (error) {
+          if (!error.fields) throw error
+          this.serverErrors = error.fields
+        } finally {
+          this.submitting = false
+        }
+      },
+    },
+  }
+}
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="api-client" data-file="App.vue">
+<template>
+  <div>
+    <button :disabled="loading" @click="run(() => api.get('/posts/1'))">조회</button>
+    <button :disabled="loading" @click="run(() => api.post('/posts', { title: '새 글' }))">등록</button>
+    <button :disabled="loading" @click="run(() => api.get('/posts/99999'))">없는 글</button>
+    <p v-if="loading">불러오는 중</p>
+    <p v-if="message">{{ message }}</p>
+    <p v-if="result">#{{ result.id }} {{ result.title }}</p>
+  </div>
+</template>
+
+<script>
+import { api, ApiError } from './api.js'
+
+export default {
+  data() {
+    return { loading: false, result: null, message: '' }
+  },
+  created() {
+    this.api = api // 반응형일 필요가 없는 값은 data 밖에 둡니다.
+  },
+  methods: {
+    async run(task) {
+      this.loading = true
+      this.message = ''
+      this.result = null
+      try {
+        this.result = await task()
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) this.message = '찾는 글이 없습니다.'
+        else this.message = error.message
+      } finally {
+        this.loading = false
+      }
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="race" data-file="App.vue">
+<template>
+  <div>
+    <input v-model="keyword" placeholder="리, 리액, 뷰">
+    <p v-if="loading">검색 중</p>
+    <p v-else-if="error">{{ error }}</p>
+    <ul v-else><li v-for="w in results" :key="w">{{ w }}</li></ul>
+  </div>
+</template>
+
+<script>
+import { searchWords } from './fakeApi.js'
+
+export default {
+  data() {
+    return { keyword: '', results: [], loading: false, error: '' }
+  },
+  watch: {
+    keyword: 'search',
+  },
+  beforeDestroy() {
+    if (this.controller) this.controller.abort()
+  },
+  methods: {
+    async search(value) {
+      if (this.controller) this.controller.abort() // 이전 요청을 취소합니다.
+      const controller = new AbortController()
+      this.controller = controller
+      this.error = ''
+      this.results = []
+      this.loading = Boolean(value)
+      if (!value) return
+      try {
+        this.results = await searchWords(value, { signal: controller.signal })
+      } catch (e) {
+        if (e.name !== 'AbortError') this.error = e.message
+      } finally {
+        if (!controller.signal.aborted) this.loading = false
+      }
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="optimistic" data-file="App.vue">
+<template>
+  <div>
+    <p v-for="post in posts" :key="post.id">
+      {{ post.title }}
+      <button @click="toggle(post)">{{ post.liked ? '♥' : '♡' }} {{ post.likes }}</button>
+    </p>
+    <p role="status">{{ message }}</p>
+  </div>
+</template>
+
+<script>
+import { saveLike } from './fakeApi.js'
+
+export default {
+  data() {
+    return {
+      message: '',
+      posts: [
+        { id: 1, title: '성공하는 글', liked: false, likes: 10, saving: false },
+        { id: 2, title: '실패하는 글', liked: false, likes: 5, saving: false },
+      ],
+    }
+  },
+  methods: {
+    flip(post) {
+      post.liked = !post.liked
+      post.likes += post.liked ? 1 : -1
+    },
+    async toggle(post) {
+      if (post.saving) return
+      this.message = ''
+      post.saving = true
+      this.flip(post) // 먼저 화면을 바꿉니다.
+      try {
+        await saveLike(post.id, post.liked)
+      } catch (error) {
+        this.flip(post) // 실패한 항목만 되돌립니다.
+        this.message = error.message
+      } finally {
+        post.saving = false
+      }
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="infinite" data-file="App.vue">
+<template>
+  <div ref="box" class="scroll-box" style="height: 220px; overflow: auto">
+    <p v-for="n in items" :key="n">항목 {{ n }}</p>
+    <p v-if="loading">불러오는 중</p>
+    <p v-if="!hasMore">마지막입니다.</p>
+    <div ref="sentinel" style="height: 1px"></div>
+  </div>
+</template>
+
+<script>
+import { fetchPage } from './fakeApi.js'
+
+export default {
+  data() {
+    return { items: [], page: 0, hasMore: true, loading: false }
+  },
+  mounted() {
+    this.observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) this.loadMore() }, {
+      root: this.$refs.box,
+      rootMargin: '40px',
+    })
+    this.observer.observe(this.$refs.sentinel)
+  },
+  beforeDestroy() {
+    this.observer.disconnect()
+  },
+  methods: {
+    async loadMore() {
+      if (this.loading || !this.hasMore) return
+      this.loading = true
+      try {
+        const res = await fetchPage(this.page + 1)
+        this.page++
+        this.items.push(...res.items)
+        this.hasMore = res.hasMore
+      } finally {
+        this.loading = false
+      }
+      // 다시 관찰해야, 표시가 계속 보이는 경우에도 다음 페이지를 부릅니다.
+      await this.$nextTick()
+      const { sentinel } = this.$refs
+      if (sentinel) {
+        this.observer.unobserve(sentinel)
+        this.observer.observe(sentinel)
+      }
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="virtual" data-file="App.vue">
+<template>
+  <div>
+    <div
+      class="scroll-box" :style="{ height: height + 'px', overflow: 'auto' }"
+      @scroll="scrollTop = $event.target.scrollTop"
+    >
+      <div :style="{ height: total * row + 'px', position: 'relative' }">
+        <div
+          v-for="i in visible" :key="i" class="row"
+          :style="{ position: 'absolute', top: i * row + 'px', height: row + 'px' }"
+        >{{ i + 1 }}번째 줄</div>
+      </div>
+    </div>
+    <p>전체 {{ total.toLocaleString() }}줄 중 {{ visible.length }}줄만 그렸습니다.</p>
+  </div>
+</template>
+
+<script>
+const EXTRA = 4 // 빠르게 스크롤할 때 빈칸이 보이지 않도록 위아래로 더 그립니다.
+
+export default {
+  data() {
+    return { row: 32, height: 256, total: 10000, scrollTop: 0 }
+  },
+  computed: {
+    visible() {
+      const start = Math.max(0, Math.floor(this.scrollTop / this.row) - EXTRA)
+      const end = Math.min(this.total, Math.ceil((this.scrollTop + this.height) / this.row) + EXTRA)
+      return Array.from({ length: end - start }, (_, i) => start + i)
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="undo" data-file="App.vue">
+<template>
+  <div>
+    <button v-for="c in ['빨강', '파랑', '초록']" :key="c" @click="set([...state, c])">{{ c }}</button>
+    <p>{{ state.join(' → ') || '색을 눌러 보세요' }}</p>
+    <button :disabled="!past.length" @click="undo">실행 취소</button>
+    <button :disabled="!future.length" @click="redo">다시 실행</button>
+  </div>
+</template>
+
+<script>
+import { createHistoryMixin } from './historyMixin.js'
+
+export default {
+  mixins: [createHistoryMixin([])],
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="undo" data-file="historyMixin.js">
+export function createHistoryMixin(initial, limit = 50) {
+  return {
+    data() {
+      return { past: [], state: initial, future: [] }
+    },
+    methods: {
+      set(next) {
+        this.past = [...this.past, this.state].slice(-limit)
+        this.state = next
+        this.future = []
+      },
+      undo() {
+        if (!this.past.length) return
+        this.future = [this.state, ...this.future]
+        this.state = this.past[this.past.length - 1]
+        this.past = this.past.slice(0, -1)
+      },
+      redo() {
+        if (!this.future.length) return
+        this.past = [...this.past, this.state]
+        this.state = this.future[0]
+        this.future = this.future.slice(1)
+      },
+    },
+  }
+}
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="drag-sort" data-file="App.vue">
+<template>
+  <div>
+    <div
+      v-for="(item, i) in items" :key="item" draggable="true"
+      style="padding: 6px; cursor: grab" :style="{ opacity: from === i ? 0.4 : 1 }"
+      @dragstart="onDragStart($event, i)" @dragover.prevent
+      @drop.prevent="move(from, i)" @dragend="from = null"
+    >
+      ☰ {{ item }}
+      <button :disabled="i === 0" :aria-label="`${item} 위로`" @click="move(i, i - 1)">↑</button>
+      <button :disabled="i === items.length - 1" :aria-label="`${item} 아래로`" @click="move(i, i + 1)">↓</button>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { items: ['기획', '디자인', '개발', '배포'], from: null }
+  },
+  methods: {
+    move(a, b) {
+      if (a === null || b < 0 || b >= this.items.length) return
+      const next = [...this.items]
+      next.splice(b, 0, ...next.splice(a, 1))
+      this.items = next
+    },
+    onDragStart(e, i) {
+      this.from = i
+      e.dataTransfer.effectAllowed = 'move'
+      e.dataTransfer.setData('text/plain', String(i)) // Firefox에서 필요합니다.
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="auth" data-file="App.vue" data-note="실제로는 mode: &#x27;history&#x27;를 쓰고, component: () =&gt; import(&#x27;./MyPage.vue&#x27;)로 바꾸면 페이지 코드를 필요할 때 불러옵니다.">
+<template>
+  <div>
+    <nav>
+      <router-link to="/">홈</router-link> |
+      <router-link to="/me">마이페이지</router-link>
+      <button v-if="auth.user" @click="logout">로그아웃</button>
+    </nav>
+    <router-view />
+    <p>현재 주소: {{ $route.fullPath }}</p>
+  </div>
+</template>
+
+<script>
+import { auth } from './auth.js'
+import router from './router.js'
+
+export default {
+  router, // main.js에 등록했다면 이 줄과 위 import를 지우세요.
+  data() {
+    return { auth }
+  },
+  methods: {
+    logout() {
+      this.auth.user = null
+      if (this.$route.path !== '/') this.$router.push('/')
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="auth" data-file="router.js">
+import Vue from 'vue'
+import VueRouter from 'vue-router'
+import { auth } from './auth.js'
+import HomePage from './HomePage.vue'
+import LoginPage from './LoginPage.vue'
+import MyPage from './MyPage.vue'
+
+Vue.use(VueRouter)
+
+const router = new VueRouter({
+  mode: 'abstract', // 실제 프로젝트: 'history'
+  routes: [
+    { path: '/', component: HomePage },
+    { path: '/login', component: LoginPage },
+    { path: '/me', component: MyPage, meta: { requiresAuth: true } },
+  ],
+})
+
+router.beforeEach((to, from, next) => {
+  const blocked = to.matched.some((r) => r.meta.requiresAuth) && !auth.user
+  if (blocked) next({ path: '/login', query: { redirect: to.fullPath } })
+  else next()
+})
+
+router.replace('/') // abstract 모드에서만 필요합니다.
+export default router
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="auth" data-file="auth.js">
+import Vue from 'vue'
+
+export const auth = Vue.observable({ user: null })
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="auth" data-file="LoginPage.vue">
+<template>
+  <div>
+    <p>로그인이 필요합니다.</p>
+    <button @click="login">로그인</button>
+  </div>
+</template>
+
+<script>
+import { auth } from './auth.js'
+
+export default {
+  methods: {
+    login() {
+      auth.user = { name: '홍길동' }
+      const target = String(this.$route.query.redirect || '/')
+      // 외부 주소로 보내는 공격을 막기 위해 내부 경로만 허용합니다.
+      this.$router.replace(/^\/(?![/\\])/.test(target) ? target : '/')
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="auth" data-file="HomePage.vue">
+<template>
+  <p>누구나 볼 수 있는 홈입니다.</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="auth" data-file="MyPage.vue">
+<template>
+  <p>{{ auth.user && auth.user.name }}님의 페이지입니다.</p>
+</template>
+
+<script>
+import { auth } from './auth.js'
+
+export default {
+  data() {
+    return { auth }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="error-boundary" data-file="App.vue" data-note="errorCaptured는 자식의 렌더링, 생명주기, 이벤트 처리 중에 난 오류를 받습니다. setTimeout 안의 오류는 받지 못합니다.">
+<template>
+  <div>
+    <p>바깥 화면은 계속 동작합니다.</p>
+    <ErrorBoundary>
+      <template #default><BrokenWidget /></template>
+      <template #fallback="{ error, retry }">
+        <p>위젯을 표시하지 못했습니다: {{ error.message }}</p>
+        <button @click="retry">다시 시도</button>
+      </template>
+    </ErrorBoundary>
+  </div>
+</template>
+
+<script>
+import ErrorBoundary from './ErrorBoundary.vue'
+import BrokenWidget from './BrokenWidget.vue'
+
+export default {
+  components: { ErrorBoundary, BrokenWidget },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="error-boundary" data-file="ErrorBoundary.vue">
+<template>
+  <div>
+    <slot v-if="error" name="fallback" :error="error" :retry="retry" />
+    <slot v-else />
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { error: null }
+  },
+  errorCaptured(e) {
+    this.error = e
+    // 여기서 오류 수집 도구로 보냅니다.
+    return false // 바깥으로 더 전달하지 않습니다.
+  },
+  methods: {
+    retry() {
+      this.error = null
+    },
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="error-boundary" data-file="BrokenWidget.vue">
+<template>
+  <div>
+    <p>{{ widget.title.toUpperCase() }}</p>
+    <button @click="widget = {}">오류 내기</button>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return { widget: { title: '정상 위젯' } }
+  },
+}
+<\/script>
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="form-logic" data-file="fakeApi.js">
+// 서버를 흉내 냅니다. taken@test.com은 이미 가입된 이메일로 처리합니다.
+export async function signUp(values) {
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  if (values.email === 'taken@test.com') {
+    const error = new Error('가입하지 못했습니다.')
+    error.fields = { email: '이미 가입된 이메일입니다.' }
+    throw error
+  }
+}
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="api-client" data-file="api.js">
+const BASE = 'https://jsonplaceholder.typicode.com'
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export class ApiError extends Error {
+  constructor(status, data) {
+    super(`요청 실패 (${status})`)
+    this.name = 'ApiError'
+    this.status = status
+    this.data = data
+  }
+}
+
+async function send(path, { body, timeout = 5000, signal, headers, ...options }) {
+  const controller = new AbortController()
+  const abort = () => controller.abort(signal.reason)
+  if (signal?.aborted) abort()
+  signal?.addEventListener('abort', abort)
+  const timer = setTimeout(
+    () => controller.abort(new DOMException('응답 시간이 초과됐습니다.', 'TimeoutError')),
+    timeout,
+  )
+  try {
+    const res = await fetch(BASE + path, {
+      ...options,
+      signal: controller.signal,
+      headers: {
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        // Authorization: `Bearer ${token}`,
+        ...headers,
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    const text = await res.text()
+    let data = null
+    try { data = text ? JSON.parse(text) : null } catch { data = text }
+    if (!res.ok) throw new ApiError(res.status, data)
+    return data
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', abort)
+  }
+}
+
+export async function request(path, { method = 'GET', retries = 2, ...options } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await send(path, { method, ...options })
+    } catch (error) {
+      const temporary = !(error instanceof ApiError) || error.status >= 500
+      const canRetry = method === 'GET' && temporary && !options.signal?.aborted
+      if (!canRetry || attempt >= retries) throw error
+      await wait(300 * 2 ** attempt)
+    }
+  }
+}
+
+export const api = {
+  get: (path, options) => request(path, options),
+  post: (path, body, options) => request(path, { ...options, method: 'POST', body }),
+  put: (path, body, options) => request(path, { ...options, method: 'PUT', body }),
+  delete: (path, options) => request(path, { ...options, method: 'DELETE' }),
+}
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="race" data-file="fakeApi.js">
+const words = ['리액트', '리덕스', '리스트', '뷰', '뷰엑스', '라우터']
+
+// 짧은 검색어일수록 늦게 응답합니다. 취소하면 fetch처럼 AbortError를 던집니다.
+export function searchWords(keyword, { signal }) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => resolve(words.filter((w) => w.includes(keyword))),
+      keyword.length === 1 ? 1200 : 300,
+    )
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(new DOMException('취소됨', 'AbortError'))
+    })
+  })
+}
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="optimistic" data-file="fakeApi.js">
+// 2번 글은 항상 실패합니다.
+export async function saveLike(id) {
+  await new Promise((resolve) => setTimeout(resolve, 700))
+  if (id === 2) throw new Error('저장하지 못해 되돌렸습니다.')
+}
+</script>
+
+<script type="text/plain" data-framework="vue2" data-example="infinite" data-file="fakeApi.js">
+const TOTAL = 45
+const SIZE = 15
+
+export async function fetchPage(page) {
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  const start = (page - 1) * SIZE
+  return {
+    items: Array.from({ length: Math.min(SIZE, TOTAL - start) }, (_, i) => start + i + 1),
+    hasMore: page * SIZE < TOTAL,
+  }
+}
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="text" data-file="App.vue" data-note="v-model.number는 숫자로, v-model.trim은 앞뒤 공백을 지운 값으로 저장합니다. 한글은 조합이 끝난 뒤 반영되므로, 입력 중에도 받으려면 :value와 @input을 쓰세요.">
+<script setup>
+import { ref } from 'vue'
+
+const name = ref('')
+const age = ref(20)
+const email = ref('')
+const live = ref('')
+<\/script>
+
+<template>
+  <p><input v-model="name" placeholder="이름"></p>
+  <p><input v-model.number="age" type="number" placeholder="나이"></p>
+  <p><input v-model.trim="email" type="email" placeholder="이메일 (공백 제거)"></p>
+  <p><input :value="live" @input="live = $event.target.value" placeholder="한글 즉시 반영"></p>
+  <button @click="name = '홍길동'">이름 채우기</button>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="textarea" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+
+const MAX = 100
+const memo = ref('')
+<\/script>
+
+<template>
+  <textarea v-model="memo" :maxlength="MAX" rows="4" placeholder="메모"></textarea>
+  <p>{{ memo.length }} / {{ MAX }}자</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="checkbox" data-file="App.vue" data-note="true/false 대신 다른 값이 필요하면 true-value와 false-value를 씁니다.">
+<script setup>
+import { ref } from 'vue'
+
+const agree = ref(false)
+const receive = ref('N')
+<\/script>
+
+<template>
+  <label><input v-model="agree" type="checkbox"> 약관에 동의합니다</label>
+  <label>
+    <input v-model="receive" type="checkbox" true-value="Y" false-value="N"> 알림 받기
+  </label>
+  <p><button :disabled="!agree">다음</button></p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="checkbox-group" data-file="App.vue" data-note="배열을 v-model에 연결하면 체크된 항목의 value가 자동으로 들어가고 빠집니다.">
+<script setup>
+import { computed, ref } from 'vue'
+
+const options = [
+  { id: 'vue', label: 'Vue' },
+  { id: 'react', label: 'React' },
+  { id: 'svelte', label: 'Svelte' },
+]
+const selected = ref(['vue'])
+
+const allChecked = computed({
+  get: () => selected.value.length === options.length,
+  set: (checked) => {
+    selected.value = checked ? options.map((o) => o.id) : []
+  },
+})
+<\/script>
+
+<template>
+  <label><input v-model="allChecked" type="checkbox"> 전체 선택</label>
+  <hr>
+  <label v-for="o in options" :key="o.id">
+    <input v-model="selected" type="checkbox" :value="o.id"> {{ o.label }}
+  </label>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="radio" data-file="App.vue" data-note="문자열이 아닌 값은 :value로 연결해야 원래 타입이 유지됩니다.">
+<script setup>
+import { ref } from 'vue'
+
+const sizes = ['S', 'M', 'L']
+const size = ref('M')
+const count = ref(1)
+<\/script>
+
+<template>
+  <p>
+    <label v-for="s in sizes" :key="s">
+      <input v-model="size" type="radio" name="size" :value="s"> {{ s }}
+    </label>
+  </p>
+  <p>
+    <label v-for="n in 3" :key="n">
+      <input v-model="count" type="radio" name="count" :value="n"> {{ n }}개
+    </label>
+  </p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="select" data-file="App.vue">
+<script setup>
+import { computed, ref, watch } from 'vue'
+
+const regions = {
+  서울: ['강남구', '마포구', '종로구'],
+  부산: ['해운대구', '수영구'],
+}
+const city = ref('')
+const district = ref('')
+const tags = ref([])
+
+const districts = computed(() => regions[city.value] ?? [])
+watch(city, () => { district.value = '' })
+<\/script>
+
+<template>
+  <p>
+    <select v-model="city">
+      <option value="" disabled>시/도 선택</option>
+      <option v-for="(list, name) in regions" :key="name" :value="name">{{ name }}</option>
+    </select>
+    <select v-model="district" :disabled="!city">
+      <option value="" disabled>구 선택</option>
+      <option v-for="d in districts" :key="d" :value="d">{{ d }}</option>
+    </select>
+  </p>
+  <p>
+    <select v-model="tags" multiple size="3">
+      <option>HTML</option>
+      <option>CSS</option>
+      <option>JavaScript</option>
+    </select>
+  </p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="pickers" data-file="App.vue" data-note="날짜 값은 Date 객체가 아니라 &#x27;YYYY-MM-DD&#x27; 문자열입니다.">
+<script setup>
+import { ref } from 'vue'
+
+const date = ref('')
+const time = ref('09:00')
+const volume = ref(50)
+const color = ref('#1b7f55')
+<\/script>
+
+<template>
+  <p>
+    <input v-model="date" type="date">
+    <input v-model="time" type="time">
+  </p>
+  <p><label><input v-model.number="volume" type="range" min="0" max="100"> {{ volume }}</label></p>
+  <p><label><input v-model="color" type="color"> {{ color }}</label></p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="file" data-file="App.vue" data-note="파일 입력은 읽기 전용이라 v-model을 쓸 수 없습니다. @change에서 files를 읽으세요.">
+<script setup>
+import { onUnmounted, ref } from 'vue'
+
+const file = ref(null)
+const preview = ref('')
+
+function onChange(e) {
+  URL.revokeObjectURL(preview.value)
+  file.value = e.target.files[0] ?? null
+  preview.value = file.value ? URL.createObjectURL(file.value) : ''
+}
+
+// 서버로 보낼 때
+// const form = new FormData()
+// form.append('file', file.value)
+// await fetch('/api/upload', { method: 'POST', body: form })
+
+onUnmounted(() => URL.revokeObjectURL(preview.value))
+<\/script>
+
+<template>
+  <input type="file" accept="image/*" @change="onChange">
+  <p v-if="file">{{ file.name }} ({{ Math.ceil(file.size / 1024) }}KB)</p>
+  <img v-if="preview" :src="preview" alt="선택한 이미지" style="max-width: 200px">
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="validation" data-file="App.vue">
+<script setup>
+import { reactive, ref } from 'vue'
+
+const form = reactive({ email: '', password: '' })
+const errors = ref({})
+const done = ref(false)
+
+function validate() {
+  const e = {}
+  if (!/^\S+@\S+\.\S+$/.test(form.email)) e.email = '이메일 형식을 확인해 주세요.'
+  if (form.password.length < 8) e.password = '8자 이상 입력해 주세요.'
+  errors.value = e
+  return Object.keys(e).length === 0
+}
+
+function submit() {
+  done.value = validate()
+  // if (done.value) await fetch('/api/login', { method: 'POST', body: JSON.stringify(form) })
+}
+<\/script>
+
+<template>
+  <form novalidate @submit.prevent="submit">
+    <p>
+      <input v-model.trim="form.email" type="email" placeholder="이메일">
+      <br><small v-if="errors.email" style="color: crimson">{{ errors.email }}</small>
+    </p>
+    <p>
+      <input v-model="form.password" type="password" placeholder="비밀번호" autocomplete="off">
+      <br><small v-if="errors.password" style="color: crimson">{{ errors.password }}</small>
+    </p>
+    <button>제출</button>
+    <span v-if="done">통과했습니다.</span>
+  </form>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="dynamic-fields" data-file="App.vue" data-note="key에 배열 순번을 쓰면 중간 행을 지울 때 입력값이 섞일 수 있습니다. 고유 id를 쓰세요.">
+<script setup>
+import { ref } from 'vue'
+
+let nextId = 2
+const rows = ref([{ id: 1, name: '', qty: 1 }])
+
+const add = () => rows.value.push({ id: nextId++, name: '', qty: 1 })
+const remove = (id) => { rows.value = rows.value.filter((r) => r.id !== id) }
+<\/script>
+
+<template>
+  <p v-for="row in rows" :key="row.id">
+    <input v-model="row.name" placeholder="품목" size="10">
+    <input v-model.number="row.qty" type="number" min="1" style="width: 70px">
+    <button :disabled="rows.length === 1" @click="remove(row.id)">삭제</button>
+  </p>
+  <button @click="add">행 추가</button>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="props" data-file="App.vue" data-note="자식은 props를 직접 바꾸지 않습니다. 바꿔야 하면 부모에게 알리세요.">
+<script setup>
+import { ref } from 'vue'
+import UserCard from './UserCard.vue'
+
+const name = ref('김철수')
+const age = ref(30)
+<\/script>
+
+<template>
+  <input v-model="name">
+  <button @click="age++">나이 +1</button>
+  <UserCard :name="name" :age="age" />
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="props" data-file="UserCard.vue">
+<script setup>
+defineProps({
+  name: { type: String, required: true },
+  age: { type: Number, default: 0 },
+})
+<\/script>
+
+<template>
+  <p>자식이 받은 값: <b>{{ name }}</b>, {{ age }}세</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="emit" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+import AddForm from './AddForm.vue'
+
+const messages = ref([])
+<\/script>
+
+<template>
+  <AddForm @add="(text) => messages.push(text)" />
+  <ul>
+    <li v-for="(m, i) in messages" :key="i">{{ m }}</li>
+  </ul>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="emit" data-file="AddForm.vue">
+<script setup>
+import { ref } from 'vue'
+
+const emit = defineEmits(['add'])
+const text = ref('')
+
+function submit() {
+  if (!text.value) return
+  emit('add', text.value)
+  text.value = ''
+}
+<\/script>
+
+<template>
+  <form @submit.prevent="submit">
+    <input v-model.trim="text" placeholder="부모에게 보낼 글">
+    <button>보내기</button>
+  </form>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="two-way" data-file="App.vue" data-note="defineModel은 Vue 3.4부터 쓸 수 있습니다. 그 이전 버전은 modelValue prop과 update:modelValue 이벤트를 직접 연결합니다.">
+<script setup>
+import { ref } from 'vue'
+import BaseInput from './BaseInput.vue'
+
+const nickname = ref('초기값')
+const city = ref('서울')
+<\/script>
+
+<template>
+  <BaseInput v-model="nickname" label="닉네임" />
+  <BaseInput v-model="city" label="도시" />
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="two-way" data-file="BaseInput.vue">
+<script setup>
+defineProps({ label: String })
+const model = defineModel()
+
+// Vue 3.4 이전
+// const props = defineProps({ label: String, modelValue: String })
+// const emit = defineEmits(['update:modelValue'])
+// <input :value="modelValue" @input="emit('update:modelValue', $event.target.value)">
+<\/script>
+
+<template>
+  <p><label>{{ label }} <input v-model="model"></label></p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="slot" data-file="App.vue">
+<script setup>
+import BaseCard from './BaseCard.vue'
+<\/script>
+
+<template>
+  <BaseCard :items="['사과', '바나나']">
+    <template #header><b>과일 목록</b></template>
+    <template #item="{ item, index }">{{ index + 1 }}. {{ item }}</template>
+    기본 슬롯에 들어가는 내용입니다.
+  </BaseCard>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="slot" data-file="BaseCard.vue">
+<script setup>
+defineProps({ items: { type: Array, default: () => [] } })
+<\/script>
+
+<template>
+  <div style="border: 1px solid #8888; border-radius: 8px; padding: 12px">
+    <slot name="header">제목 없음</slot>
+    <p v-for="(item, index) in items" :key="item">
+      <slot name="item" :item="item" :index="index">{{ item }}</slot>
+    </p>
+    <slot />
+  </div>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="provide" data-file="App.vue" data-note="ref를 그대로 넘기면 반응성이 유지됩니다.">
+<script setup>
+import { provide, ref } from 'vue'
+import MiddleBox from './MiddleBox.vue'
+
+const theme = ref('light')
+const toggle = () => { theme.value = theme.value === 'light' ? 'dark' : 'light' }
+
+provide('theme', { theme, toggle })
+<\/script>
+
+<template>
+  <MiddleBox />
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="provide" data-file="MiddleBox.vue">
+<script setup>
+import DeepChild from './DeepChild.vue'
+<\/script>
+
+<template>
+  <div>중간 컴포넌트 (아무것도 전달하지 않음) <DeepChild /></div>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="provide" data-file="DeepChild.vue">
+<script setup>
+import { inject } from 'vue'
+
+const { theme, toggle } = inject('theme')
+<\/script>
+
+<template>
+  <p>테마: <b>{{ theme }}</b> <button @click="toggle">바꾸기</button></p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="ref" data-file="App.vue" data-note="useTemplateRef는 Vue 3.5부터 쓸 수 있습니다. 이전 버전은 템플릿의 ref와 같은 이름으로 const inputEl = ref(null)을 선언합니다.">
+<script setup>
+import { useTemplateRef } from 'vue'
+import CounterBox from './CounterBox.vue'
+
+const inputEl = useTemplateRef('input')
+const counter = useTemplateRef('counter')
+<\/script>
+
+<template>
+  <p>
+    <input ref="input" placeholder="여기에 포커스">
+    <button @click="inputEl.focus()">포커스</button>
+  </p>
+  <CounterBox ref="counter" />
+  <button @click="counter.reset()">부모에서 초기화</button>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="ref" data-file="CounterBox.vue">
+<script setup>
+import { ref } from 'vue'
+
+const count = ref(0)
+const reset = () => { count.value = 0 }
+
+// 공개한 것만 부모가 쓸 수 있습니다.
+defineExpose({ reset })
+<\/script>
+
+<template>
+  <p>자식 카운트: {{ count }} <button @click="count++">+1</button></p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="store" data-file="App.vue" data-note="규모가 커지면 공식 상태 관리 라이브러리인 Pinia를 쓰세요. 구조는 이 예제와 비슷합니다.">
+<script setup>
+import { cart } from './cart.js'
+import CartBadge from './CartBadge.vue'
+<\/script>
+
+<template>
+  <CartBadge />
+  <button @click="cart.add('사과')">사과 담기</button>
+  <button @click="cart.add('우유')">우유 담기</button>
+  <button @click="cart.clear()">비우기</button>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="store" data-file="CartBadge.vue">
+<script setup>
+import { cart } from './cart.js'
+<\/script>
+
+<template>
+  <p>장바구니 <b>{{ cart.count }}</b>개: {{ cart.items.join(', ') || '비어 있음' }}</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="store" data-file="cart.js">
+import { reactive } from 'vue'
+
+export const cart = reactive({
+  items: [],
+  get count() {
+    return this.items.length
+  },
+  add(name) {
+    this.items.push(name)
+  },
+  clear() {
+    this.items = []
+  },
+})
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="condition" data-file="App.vue" data-note="v-if는 요소를 만들고 없앱니다. v-show는 display만 바꾸므로 자주 여닫는 화면에 알맞습니다.">
+<script setup>
+import { ref } from 'vue'
+
+const status = ref('loading')
+const visible = ref(true)
+<\/script>
+
+<template>
+  <select v-model="status">
+    <option>loading</option>
+    <option>success</option>
+    <option>error</option>
+  </select>
+  <p v-if="status === 'loading'">불러오는 중</p>
+  <p v-else-if="status === 'success'">완료했습니다</p>
+  <p v-else>문제가 생겼습니다</p>
+
+  <button @click="visible = !visible">v-show 전환</button>
+  <p v-show="visible">숨겨도 DOM에 남아 있습니다</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="list" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+
+let nextId = 3
+const text = ref('')
+const editingId = ref(null)
+const todos = ref([
+  { id: 1, text: '장보기', done: false },
+  { id: 2, text: '운동하기', done: true },
+])
+
+function add() {
+  if (!text.value) return
+  todos.value.push({ id: nextId++, text: text.value, done: false })
+  text.value = ''
+}
+const remove = (id) => { todos.value = todos.value.filter((t) => t.id !== id) }
+<\/script>
+
+<template>
+  <form @submit.prevent="add">
+    <input v-model.trim="text" placeholder="할 일">
+    <button>추가</button>
+  </form>
+  <p v-for="todo in todos" :key="todo.id">
+    <input v-model="todo.done" type="checkbox" :aria-label="todo.text">
+    <template v-if="editingId === todo.id">
+      <input v-model="todo.text" @keyup.enter="editingId = null">
+      <button @click="editingId = null">저장</button>
+    </template>
+    <template v-else>
+      <span :style="{ textDecoration: todo.done ? 'line-through' : 'none' }">{{ todo.text }}</span>
+      <button @click="editingId = todo.id">수정</button>
+      <button @click="remove(todo.id)">삭제</button>
+    </template>
+  </p>
+  <p v-if="todos.length === 0">할 일이 없습니다.</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="class-style" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+
+const active = ref(true)
+const size = ref(18)
+const variant = ref('info')
+<\/script>
+
+<template>
+  <label><input v-model="active" type="checkbox"> 활성</label>
+  <label><input v-model.number="size" type="range" min="12" max="32"> {{ size }}px</label>
+  <select v-model="variant">
+    <option>info</option>
+    <option>danger</option>
+  </select>
+  <p :class="['box', `box-${variant}`, { 'box-active': active }]" :style="{ fontSize: size + 'px' }">
+    미리보기
+  </p>
+</template>
+
+<style scoped>
+.box { padding: 10px; border: 2px solid transparent; }
+.box-info { color: #1c6fb8; }
+.box-danger { color: #c62828; }
+.box-active { border-color: currentColor; }
+</style>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="event" data-file="App.vue" data-note="한글 입력 중 엔터는 조합 확정에도 쓰입니다. @keydown.enter를 쓸 때는 $event.isComposing을 확인하세요.">
+<script setup>
+import { ref } from 'vue'
+
+const log = ref([])
+const write = (msg) => { log.value = [msg, ...log.value].slice(0, 5) }
+
+function onEnter(e) {
+  if (e.isComposing) return
+  write(`엔터: ${e.target.value}`)
+}
+<\/script>
+
+<template>
+  <p><input placeholder="입력 후 엔터" @keydown.enter="onEnter"></p>
+  <button @click="write('인자 전달')">인자 전달</button>
+  <button @click="(e) => write(`좌표 ${e.clientX}, ${e.clientY}`)">이벤트 객체</button>
+  <p><a href="https://example.com" @click.prevent="write('이동 막음')">기본 동작 막기</a></p>
+  <div style="padding: 10px; border: 1px dashed" @click="write('바깥 클릭')">
+    바깥 <button @click.stop="write('안쪽만 클릭')">전파 막기</button>
+  </div>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="computed" data-file="App.vue" data-note="computed는 의존하는 값이 바뀔 때만 다시 계산합니다.">
+<script setup>
+import { computed, ref } from 'vue'
+
+const price = ref(12000)
+const qty = ref(2)
+const coupon = ref(false)
+
+const subtotal = computed(() => price.value * qty.value)
+const total = computed(() => (coupon.value ? subtotal.value * 0.9 : subtotal.value))
+<\/script>
+
+<template>
+  <p>
+    <input v-model.number="price" type="number" step="1000" style="width: 110px"> ×
+    <input v-model.number="qty" type="number" min="1" style="width: 70px">
+  </p>
+  <label><input v-model="coupon" type="checkbox"> 10% 할인</label>
+  <p>합계 <b>{{ total.toLocaleString() }}원</b></p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="watch" data-file="App.vue" data-note="객체 속성 하나를 감시하려면 () =&gt; form.name처럼 함수로 넘깁니다. watchEffect는 안에서 읽은 값을 자동으로 감시합니다.">
+<script setup>
+import { reactive, ref, watch } from 'vue'
+
+const keyword = ref('')
+const form = reactive({ name: '', address: { city: '' } })
+const log = ref([])
+const write = (msg) => { log.value = [msg, ...log.value].slice(0, 4) }
+
+watch(keyword, (now, before) => write(`검색어: "${before}" → "${now}"`))
+watch(() => form.name, (now) => write(`이름: ${now}`))
+watch(() => form.address, () => write('주소 안쪽이 바뀜'), { deep: true })
+// 처음에도 한 번 실행하려면 { immediate: true }
+<\/script>
+
+<template>
+  <p><input v-model="keyword" placeholder="검색어"></p>
+  <p><input v-model="form.name" placeholder="이름"></p>
+  <p><input v-model="form.address.city" placeholder="도시"></p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="lifecycle" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+import TimerBox from './TimerBox.vue'
+
+const show = ref(true)
+<\/script>
+
+<template>
+  <button @click="show = !show">{{ show ? '없애기' : '나타내기' }}</button>
+  <TimerBox v-if="show" />
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="lifecycle" data-file="TimerBox.vue">
+<script setup>
+import { onMounted, onUnmounted, onUpdated, ref } from 'vue'
+
+const seconds = ref(0)
+let timer
+
+onMounted(() => {
+  timer = setInterval(() => seconds.value++, 1000)
+})
+onUpdated(() => {
+  // 화면이 갱신된 뒤 실행됩니다.
+})
+onUnmounted(() => clearInterval(timer))
+<\/script>
+
+<template>
+  <p>{{ seconds }}초 지났습니다</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="tabs" data-file="App.vue" data-note="탭을 옮겨도 입력값을 유지하려면 v-show를 쓰거나 KeepAlive로 감쌉니다.">
+<script setup>
+import { ref } from 'vue'
+
+const tabs = [
+  { id: 'info', label: '정보', text: '상품 정보입니다.' },
+  { id: 'review', label: '후기', text: '후기 12개가 있습니다.' },
+  { id: 'qna', label: '문의', text: '문의 내역입니다.' },
+]
+const current = ref('info')
+<\/script>
+
+<template>
+  <div role="tablist">
+    <button
+      v-for="t in tabs" :key="t.id" role="tab"
+      :aria-selected="current === t.id"
+      :style="{ fontWeight: current === t.id ? 700 : 400 }"
+      @click="current = t.id"
+    >{{ t.label }}</button>
+  </div>
+  <template v-for="t in tabs" :key="t.id">
+    <p v-if="current === t.id" role="tabpanel">{{ t.text }}</p>
+  </template>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="accordion" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+
+const items = [
+  { id: 1, q: '배송은 얼마나 걸리나요?', a: '보통 2~3일 걸립니다.' },
+  { id: 2, q: '환불할 수 있나요?', a: '7일 안에 신청하세요.' },
+]
+const openId = ref(1)
+const toggle = (id) => { openId.value = openId.value === id ? null : id }
+<\/script>
+
+<template>
+  <div v-for="item in items" :key="item.id">
+    <button :aria-expanded="openId === item.id" @click="toggle(item.id)">
+      {{ openId === item.id ? '−' : '+' }} {{ item.q }}
+    </button>
+    <p v-if="openId === item.id">{{ item.a }}</p>
+  </div>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="modal" data-file="App.vue" data-note="Teleport는 모달을 body로 옮겨 부모의 overflow나 z-index 영향을 받지 않게 합니다.">
+<script setup>
+import { ref } from 'vue'
+import BaseModal from './BaseModal.vue'
+
+const open = ref(false)
+const result = ref('')
+
+function confirm() {
+  result.value = '확인함'
+  open.value = false
+}
+<\/script>
+
+<template>
+  <button @click="open = true">모달 열기</button>
+  <p>{{ result }}</p>
+  <BaseModal v-if="open" @close="open = false">
+    <h3>저장할까요?</h3>
+    <button @click="confirm">확인</button>
+    <button @click="open = false">취소</button>
+  </BaseModal>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="modal" data-file="BaseModal.vue">
+<script setup>
+import { onMounted, onUnmounted } from 'vue'
+
+const emit = defineEmits(['close'])
+const onKey = (e) => { if (e.key === 'Escape') emit('close') }
+
+onMounted(() => window.addEventListener('keydown', onKey))
+onUnmounted(() => window.removeEventListener('keydown', onKey))
+<\/script>
+
+<template>
+  <Teleport to="body">
+    <div class="backdrop" @click.self="emit('close')">
+      <div class="modal" role="dialog" aria-modal="true"><slot /></div>
+    </div>
+  </Teleport>
+</template>
+
+<style scoped>
+.backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgb(0 0 0 / 0.5); }
+.modal { min-width: 280px; padding: 20px; border-radius: 10px; background: #fff; color: #222; }
+</style>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="toast" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+
+let nextId = 1
+const toasts = ref([])
+
+function show(text) {
+  const id = nextId++
+  toasts.value.push({ id, text })
+  setTimeout(() => {
+    toasts.value = toasts.value.filter((t) => t.id !== id)
+  }, 2500)
+}
+<\/script>
+
+<template>
+  <button @click="show('저장했습니다')">저장</button>
+  <button @click="show('삭제했습니다')">삭제</button>
+  <Teleport to="body">
+    <div class="toasts" role="status">
+      <TransitionGroup name="toast">
+        <div v-for="t in toasts" :key="t.id" class="toast">{{ t.text }}</div>
+      </TransitionGroup>
+    </div>
+  </Teleport>
+</template>
+
+<style scoped>
+.toasts { position: fixed; right: 20px; bottom: 20px; z-index: 100; }
+.toast { margin-top: 8px; padding: 10px 16px; border-radius: 8px; background: #222; color: #fff; }
+.toast-enter-active, .toast-leave-active { transition: opacity 0.25s; }
+.toast-enter-from, .toast-leave-to { opacity: 0; }
+</style>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="dropdown" data-file="App.vue">
+<script setup>
+import { onMounted, onUnmounted, ref } from 'vue'
+
+const box = ref(null)
+const open = ref(false)
+const picked = ref('정렬 방식')
+
+function pick(name) {
+  picked.value = name
+  open.value = false
+}
+const onOutside = (e) => { if (!box.value?.contains(e.target)) open.value = false }
+
+onMounted(() => document.addEventListener('click', onOutside))
+onUnmounted(() => document.removeEventListener('click', onOutside))
+<\/script>
+
+<template>
+  <div ref="box" style="position: relative; display: inline-block">
+    <button :aria-expanded="open" @click="open = !open">{{ picked }} ▾</button>
+    <div v-if="open" class="menu">
+      <button v-for="n in ['최신순', '인기순', '가격순']" :key="n" @click="pick(n)">{{ n }}</button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.menu { position: absolute; z-index: 10; display: grid; min-width: 130px; padding: 6px; border-radius: 8px; background: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 0.25); }
+</style>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="table" data-file="App.vue">
+<script setup>
+import { computed, ref, watch } from 'vue'
+
+const PER_PAGE = 4
+const rows = Array.from({ length: 13 }, (_, i) => ({
+  id: i + 1, name: `상품 ${i + 1}`, price: ((i * 37) % 13 + 1) * 1000,
+}))
+const keyword = ref('')
+const sortKey = ref('id')
+const asc = ref(true)
+const page = ref(1)
+
+const filtered = computed(() => rows
+  .filter((r) => r.name.includes(keyword.value))
+  .sort((a, b) => (a[sortKey.value] > b[sortKey.value] ? 1 : -1) * (asc.value ? 1 : -1)))
+const pageCount = computed(() => Math.max(1, Math.ceil(filtered.value.length / PER_PAGE)))
+const visible = computed(() =>
+  filtered.value.slice((page.value - 1) * PER_PAGE, page.value * PER_PAGE))
+
+watch(keyword, () => { page.value = 1 })
+
+function sort(key) {
+  asc.value = sortKey.value === key ? !asc.value : true
+  sortKey.value = key
+}
+<\/script>
+
+<template>
+  <input v-model="keyword" placeholder="상품 검색">
+  <table>
+    <thead>
+      <tr>
+        <th><button @click="sort('id')">번호</button></th>
+        <th>이름</th>
+        <th><button @click="sort('price')">가격</button></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="r in visible" :key="r.id">
+        <td>{{ r.id }}</td><td>{{ r.name }}</td><td>{{ r.price.toLocaleString() }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    <button :disabled="page === 1" @click="page--">이전</button>
+    {{ page }} / {{ pageCount }}
+    <button :disabled="page === pageCount" @click="page++">다음</button>
+  </p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="fetch" data-file="App.vue" data-note="fetch는 404나 500에서도 예외를 던지지 않으므로 res.ok를 꼭 확인하세요.">
+<script setup>
+import { onMounted, ref } from 'vue'
+
+const API = 'https://jsonplaceholder.typicode.com'
+const users = ref([])
+const loading = ref(false)
+const error = ref('')
+
+async function load(path) {
+  loading.value = true
+  error.value = ''
+  try {
+    const res = await fetch(API + path)
+    if (!res.ok) throw new Error(`요청 실패 (${res.status})`)
+    users.value = await res.json()
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    loading.value = false
+  }
+}
+
+// POST
+// await fetch(API + '/users', {
+//   method: 'POST',
+//   headers: { 'Content-Type': 'application/json' },
+//   body: JSON.stringify({ name: '홍길동' }),
+// })
+
+onMounted(() => load('/users?_limit=3'))
+<\/script>
+
+<template>
+  <button @click="load('/users?_limit=3')">다시 불러오기</button>
+  <button @click="load('/wrong-path')">오류 내기</button>
+  <p v-if="loading">불러오는 중</p>
+  <p v-else-if="error">{{ error }}</p>
+  <ul v-else>
+    <li v-for="u in users" :key="u.id">{{ u.name }}</li>
+  </ul>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="debounce" data-file="App.vue">
+<script setup>
+import { ref, watch } from 'vue'
+
+const keyword = ref('')
+const searched = ref('')
+const calls = ref(0)
+
+watch(keyword, (value, _, onCleanup) => {
+  const timer = setTimeout(() => {
+    searched.value = value
+    calls.value++ // 여기서 API를 호출합니다.
+  }, 500)
+  onCleanup(() => clearTimeout(timer))
+})
+<\/script>
+
+<template>
+  <input v-model="keyword" placeholder="빠르게 입력해 보세요">
+  <p>검색한 단어: {{ searched || '없음' }} (호출 {{ calls }}번)</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="storage" data-file="App.vue">
+<script setup>
+import { ref, watch } from 'vue'
+
+const KEY = 'demo-settings-vue3'
+const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null')
+const settings = ref(saved ?? { nickname: '', dark: false })
+
+watch(settings, (value) => {
+  localStorage.setItem(KEY, JSON.stringify(value))
+}, { deep: true })
+<\/script>
+
+<template>
+  <p><input v-model="settings.nickname" placeholder="닉네임"></p>
+  <label><input v-model="settings.dark" type="checkbox"> 다크 모드</label>
+  <p>새로고침해도 그대로 남습니다.</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="reuse" data-file="App.vue" data-note="Vue 3에서는 이런 함수를 컴포저블이라고 부르고 이름을 use로 시작합니다.">
+<script setup>
+import { useCounter } from './useCounter.js'
+
+const { count, increase, decrease } = useCounter(5)
+const { count: other, increase: addOther } = useCounter()
+<\/script>
+
+<template>
+  <p>
+    <button @click="decrease">−</button> {{ count }} <button @click="increase">+</button>
+  </p>
+  <p>독립된 카운터: {{ other }} <button @click="addOther">+</button></p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="reuse" data-file="useCounter.js">
+import { ref } from 'vue'
+
+export function useCounter(initial = 0) {
+  const count = ref(initial)
+  const increase = () => count.value++
+  const decrease = () => count.value--
+  return { count, increase, decrease }
+}
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="router" data-file="App.vue" data-note="main.js에서 createApp(App).use(router).mount(&#x27;#app&#x27;)으로 등록합니다. 이 페이지의 주소를 바꾸지 않으려고 메모리 히스토리를 썼으니, 실제로는 createWebHistory()로 바꾸세요.">
+<script setup>
+import { useRoute, useRouter } from 'vue-router'
+
+const route = useRoute()
+const router = useRouter()
+<\/script>
+
+<template>
+  <nav>
+    <RouterLink to="/">홈</RouterLink> |
+    <RouterLink to="/users/1">사용자 1</RouterLink> |
+    <RouterLink to="/nothing">없는 주소</RouterLink>
+  </nav>
+  <RouterView />
+  <button @click="router.push({ name: 'user', params: { id: 2 }, query: { tab: 'info' } })">
+    코드로 이동
+  </button>
+  <p>현재 주소: {{ route.fullPath }}</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="router" data-file="router.js">
+import { createMemoryHistory, createRouter } from 'vue-router'
+import HomePage from './HomePage.vue'
+import UserPage from './UserPage.vue'
+import NotFound from './NotFound.vue'
+
+const router = createRouter({
+  history: createMemoryHistory(), // 실제 프로젝트: createWebHistory()
+  routes: [
+    { path: '/', component: HomePage },
+    { path: '/users/:id', name: 'user', component: UserPage, props: true },
+    { path: '/:pathMatch(.*)*', component: NotFound },
+  ],
+})
+
+// 로그인 확인 같은 공통 처리
+// router.beforeEach((to) => { if (to.meta.auth && !loggedIn) return '/login' })
+
+router.push('/')
+export default router
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="router" data-file="HomePage.vue">
+<template>
+  <p>홈 화면입니다.</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="router" data-file="UserPage.vue">
+<script setup>
+defineProps({ id: String })
+<\/script>
+
+<template>
+  <p>사용자 번호: {{ id }}</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="router" data-file="NotFound.vue">
+<template>
+  <p>페이지를 찾을 수 없습니다.</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="scratch" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+
+const value = ref('')
+<\/script>
+
+<template>
+  <input v-model="value" placeholder="여기서 시작하세요">
+  <p>{{ value }}</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="form-logic" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+import { signUp } from './fakeApi.js'
+import { useForm } from './useForm.js'
+
+const done = ref(false)
+const { values, touched, errors, submitting, touch, submit } = useForm({
+  initial: { email: '', password: '', confirm: '' },
+  rules: {
+    email: (v) => !/^\S+@\S+\.\S+$/.test(v) && '이메일 형식을 확인해 주세요.',
+    password: (v) => v.length < 8 && '8자 이상 입력해 주세요.',
+    confirm: (v, all) => v !== all.password && '비밀번호가 서로 다릅니다.',
+  },
+  async onSubmit(data) {
+    await signUp(data)
+    done.value = true
+  },
+})
+const fields = [
+  { name: 'email', label: '이메일', type: 'email' },
+  { name: 'password', label: '비밀번호', type: 'password' },
+  { name: 'confirm', label: '비밀번호 확인', type: 'password' },
+]
+<\/script>
+
+<template>
+  <p v-if="done">가입했습니다.</p>
+  <form v-else novalidate @submit.prevent="submit">
+    <p v-for="f in fields" :key="f.name">
+      <input
+        v-model="values[f.name]" :type="f.type" :placeholder="f.label" autocomplete="off"
+        :aria-invalid="Boolean(touched[f.name] && errors[f.name])" @blur="touch(f.name)"
+      >
+      <br><small v-if="touched[f.name] && errors[f.name]" style="color: crimson">{{ errors[f.name] }}</small>
+    </p>
+    <button :disabled="submitting">{{ submitting ? '처리 중' : '가입' }}</button>
+  </form>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="form-logic" data-file="useForm.js">
+import { computed, reactive, ref, watch } from 'vue'
+
+export function useForm({ initial, rules, onSubmit }) {
+  const values = reactive({ ...initial })
+  const touched = reactive({})
+  const serverErrors = ref({})
+  const submitting = ref(false)
+
+  const clientErrors = computed(() => {
+    const result = {}
+    for (const [name, rule] of Object.entries(rules)) {
+      const message = rule(values[name], values)
+      if (message) result[name] = message
+    }
+    return result
+  })
+  const errors = computed(() => ({ ...serverErrors.value, ...clientErrors.value }))
+
+  // 값을 고치면 이전 서버 오류를 지웁니다.
+  watch(values, () => { serverErrors.value = {} })
+
+  const touch = (name) => { touched[name] = true }
+
+  async function submit() {
+    Object.keys(rules).forEach(touch)
+    if (submitting.value || Object.keys(clientErrors.value).length) return
+    submitting.value = true
+    try {
+      await onSubmit({ ...values })
+    } catch (error) {
+      if (!error.fields) throw error
+      serverErrors.value = error.fields
+    } finally {
+      submitting.value = false
+    }
+  }
+
+  return { values, touched, errors, submitting, touch, submit }
+}
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="api-client" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+import { api, ApiError } from './api.js'
+
+const loading = ref(false)
+const result = ref(null)
+const message = ref('')
+
+async function run(task) {
+  loading.value = true
+  message.value = ''
+  result.value = null
+  try {
+    result.value = await task()
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) message.value = '찾는 글이 없습니다.'
+    else message.value = error.message
+  } finally {
+    loading.value = false
+  }
+}
+<\/script>
+
+<template>
+  <button :disabled="loading" @click="run(() => api.get('/posts/1'))">조회</button>
+  <button :disabled="loading" @click="run(() => api.post('/posts', { title: '새 글' }))">등록</button>
+  <button :disabled="loading" @click="run(() => api.get('/posts/99999'))">없는 글</button>
+  <p v-if="loading">불러오는 중</p>
+  <p v-if="message">{{ message }}</p>
+  <p v-if="result">#{{ result.id }} {{ result.title }}</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="race" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+import { useSearch } from './useSearch.js'
+
+const keyword = ref('')
+const { results, loading, error } = useSearch(keyword)
+<\/script>
+
+<template>
+  <input v-model="keyword" placeholder="리, 리액, 뷰">
+  <p v-if="loading">검색 중</p>
+  <p v-else-if="error">{{ error }}</p>
+  <ul v-else><li v-for="w in results" :key="w">{{ w }}</li></ul>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="race" data-file="useSearch.js">
+import { ref, watch } from 'vue'
+import { searchWords } from './fakeApi.js'
+
+export function useSearch(keyword) {
+  const results = ref([])
+  const loading = ref(false)
+  const error = ref('')
+
+  watch(keyword, async (value, _, onCleanup) => {
+    const controller = new AbortController()
+    onCleanup(() => controller.abort()) // 다음 검색이 시작되거나 화면이 사라질 때 취소합니다.
+    error.value = ''
+    results.value = []
+    loading.value = Boolean(value)
+    if (!value) return
+    try {
+      results.value = await searchWords(value, { signal: controller.signal })
+    } catch (e) {
+      if (e.name !== 'AbortError') error.value = e.message
+    } finally {
+      if (!controller.signal.aborted) loading.value = false
+    }
+  })
+
+  return { results, loading, error }
+}
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="optimistic" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+import { saveLike } from './fakeApi.js'
+
+const message = ref('')
+const posts = ref([
+  { id: 1, title: '성공하는 글', liked: false, likes: 10, saving: false },
+  { id: 2, title: '실패하는 글', liked: false, likes: 5, saving: false },
+])
+
+function flip(post) {
+  post.liked = !post.liked
+  post.likes += post.liked ? 1 : -1
+}
+
+async function toggle(post) {
+  if (post.saving) return
+  message.value = ''
+  post.saving = true
+  flip(post) // 먼저 화면을 바꿉니다.
+  try {
+    await saveLike(post.id, post.liked)
+  } catch (error) {
+    flip(post) // 실패한 항목만 되돌립니다.
+    message.value = error.message
+  } finally {
+    post.saving = false
+  }
+}
+<\/script>
+
+<template>
+  <p v-for="post in posts" :key="post.id">
+    {{ post.title }}
+    <button :aria-pressed="post.liked" @click="toggle(post)">{{ post.liked ? '♥' : '♡' }} {{ post.likes }}</button>
+  </p>
+  <p role="status">{{ message }}</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="infinite" data-file="App.vue">
+<script setup>
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { fetchPage } from './fakeApi.js'
+
+const box = ref(null)
+const sentinel = ref(null)
+const items = ref([])
+const page = ref(0)
+const hasMore = ref(true)
+const loading = ref(false)
+let observer
+
+async function loadMore() {
+  if (loading.value || !hasMore.value) return
+  loading.value = true
+  try {
+    const res = await fetchPage(page.value + 1)
+    page.value++
+    items.value.push(...res.items)
+    hasMore.value = res.hasMore
+  } finally {
+    loading.value = false
+  }
+  // 다시 관찰해야, 표시가 계속 보이는 경우에도 다음 페이지를 부릅니다.
+  await nextTick()
+  if (sentinel.value) {
+    observer.unobserve(sentinel.value)
+    observer.observe(sentinel.value)
+  }
+}
+
+onMounted(() => {
+  observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) loadMore() }, {
+    root: box.value,
+    rootMargin: '40px',
+  })
+  observer.observe(sentinel.value)
+})
+onUnmounted(() => observer.disconnect())
+<\/script>
+
+<template>
+  <div ref="box" class="scroll-box" style="height: 220px; overflow: auto">
+    <p v-for="n in items" :key="n">항목 {{ n }}</p>
+    <p v-if="loading">불러오는 중</p>
+    <p v-if="!hasMore">마지막입니다.</p>
+    <div ref="sentinel" style="height: 1px"></div>
+  </div>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="virtual" data-file="App.vue">
+<script setup>
+import { computed, ref } from 'vue'
+
+const ROW = 32
+const HEIGHT = 256
+const EXTRA = 4 // 빠르게 스크롤할 때 빈칸이 보이지 않도록 위아래로 더 그립니다.
+const TOTAL = 10000
+
+const scrollTop = ref(0)
+const start = computed(() => Math.max(0, Math.floor(scrollTop.value / ROW) - EXTRA))
+const end = computed(() => Math.min(TOTAL, Math.ceil((scrollTop.value + HEIGHT) / ROW) + EXTRA))
+const visible = computed(() =>
+  Array.from({ length: end.value - start.value }, (_, i) => start.value + i))
+<\/script>
+
+<template>
+  <div
+    class="scroll-box" :style="{ height: HEIGHT + 'px', overflow: 'auto' }"
+    @scroll="scrollTop = $event.target.scrollTop"
+  >
+    <div :style="{ height: TOTAL * ROW + 'px', position: 'relative' }">
+      <div
+        v-for="i in visible" :key="i" class="row"
+        :style="{ position: 'absolute', top: i * ROW + 'px', height: ROW + 'px' }"
+      >{{ i + 1 }}번째 줄</div>
+    </div>
+  </div>
+  <p>전체 {{ TOTAL.toLocaleString() }}줄 중 {{ visible.length }}줄만 그렸습니다.</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="undo" data-file="App.vue">
+<script setup>
+import { useHistory } from './useHistory.js'
+
+const { state: colors, set, undo, redo, canUndo, canRedo } = useHistory([])
+<\/script>
+
+<template>
+  <button v-for="c in ['빨강', '파랑', '초록']" :key="c" @click="set([...colors, c])">{{ c }}</button>
+  <p>{{ colors.join(' → ') || '색을 눌러 보세요' }}</p>
+  <button :disabled="!canUndo" @click="undo">실행 취소</button>
+  <button :disabled="!canRedo" @click="redo">다시 실행</button>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="undo" data-file="useHistory.js">
+import { computed, ref } from 'vue'
+
+export function useHistory(initial, limit = 50) {
+  const past = ref([])
+  const state = ref(initial)
+  const future = ref([])
+
+  function set(next) {
+    past.value = [...past.value, state.value].slice(-limit)
+    state.value = next
+    future.value = []
+  }
+  function undo() {
+    if (!past.value.length) return
+    future.value = [state.value, ...future.value]
+    state.value = past.value.at(-1)
+    past.value = past.value.slice(0, -1)
+  }
+  function redo() {
+    if (!future.value.length) return
+    past.value = [...past.value, state.value]
+    state.value = future.value[0]
+    future.value = future.value.slice(1)
+  }
+
+  return {
+    state, set, undo, redo,
+    canUndo: computed(() => past.value.length > 0),
+    canRedo: computed(() => future.value.length > 0),
+  }
+}
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="drag-sort" data-file="App.vue">
+<script setup>
+import { ref } from 'vue'
+
+const items = ref(['기획', '디자인', '개발', '배포'])
+const from = ref(null)
+
+function move(a, b) {
+  if (a === null || b < 0 || b >= items.value.length) return
+  const next = [...items.value]
+  next.splice(b, 0, ...next.splice(a, 1))
+  items.value = next
+}
+function onDragStart(e, i) {
+  from.value = i
+  e.dataTransfer.effectAllowed = 'move'
+  e.dataTransfer.setData('text/plain', String(i)) // Firefox에서 필요합니다.
+}
+<\/script>
+
+<template>
+  <div
+    v-for="(item, i) in items" :key="item" draggable="true"
+    style="padding: 6px; cursor: grab" :style="{ opacity: from === i ? 0.4 : 1 }"
+    @dragstart="onDragStart($event, i)" @dragover.prevent
+    @drop.prevent="move(from, i)" @dragend="from = null"
+  >
+    ☰ {{ item }}
+    <button :disabled="i === 0" :aria-label="`${item} 위로`" @click="move(i, i - 1)">↑</button>
+    <button :disabled="i === items.length - 1" :aria-label="`${item} 아래로`" @click="move(i, i + 1)">↓</button>
+  </div>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="auth" data-file="App.vue" data-note="main.js에서 createApp(App).use(router).mount(&#x27;#app&#x27;)으로 등록합니다. 실제로는 createWebHistory()를 쓰고, component: () =&gt; import(&#x27;./MyPage.vue&#x27;)로 바꾸면 페이지 코드를 필요할 때 불러옵니다.">
+<script setup>
+import { useRoute, useRouter } from 'vue-router'
+import { auth } from './auth.js'
+
+const route = useRoute()
+const router = useRouter()
+
+function logout() {
+  auth.user = null
+  router.push('/')
+}
+<\/script>
+
+<template>
+  <nav>
+    <RouterLink to="/">홈</RouterLink> |
+    <RouterLink to="/me">마이페이지</RouterLink>
+    <button v-if="auth.user" @click="logout">로그아웃</button>
+  </nav>
+  <RouterView />
+  <p>현재 주소: {{ route.fullPath }}</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="auth" data-file="router.js">
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { auth } from './auth.js'
+import HomePage from './HomePage.vue'
+import LoginPage from './LoginPage.vue'
+import MyPage from './MyPage.vue'
+
+const router = createRouter({
+  history: createMemoryHistory(), // 실제 프로젝트: createWebHistory()
+  routes: [
+    { path: '/', component: HomePage },
+    { path: '/login', component: LoginPage },
+    { path: '/me', component: MyPage, meta: { requiresAuth: true } },
+  ],
+})
+
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth && !auth.user) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+})
+
+router.push('/')
+export default router
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="auth" data-file="auth.js">
+import { reactive } from 'vue'
+
+export const auth = reactive({ user: null })
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="auth" data-file="LoginPage.vue">
+<script setup>
+import { useRoute, useRouter } from 'vue-router'
+import { auth } from './auth.js'
+
+const route = useRoute()
+const router = useRouter()
+
+function login() {
+  auth.user = { name: '홍길동' }
+  const target = String(route.query.redirect ?? '/')
+  // 외부 주소로 보내는 공격을 막기 위해 내부 경로만 허용합니다.
+  router.replace(/^\/(?![/\\])/.test(target) ? target : '/')
+}
+<\/script>
+
+<template>
+  <p>로그인이 필요합니다.</p>
+  <button @click="login">로그인</button>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="auth" data-file="HomePage.vue">
+<template>
+  <p>누구나 볼 수 있는 홈입니다.</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="auth" data-file="MyPage.vue">
+<script setup>
+import { auth } from './auth.js'
+<\/script>
+
+<template>
+  <p>{{ auth.user?.name }}님의 페이지입니다.</p>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="error-boundary" data-file="App.vue" data-note="onErrorCaptured는 자식의 렌더링, 생명주기, 이벤트 처리 중에 난 오류를 받습니다. setTimeout 안의 오류는 받지 못합니다.">
+<script setup>
+import ErrorBoundary from './ErrorBoundary.vue'
+import BrokenWidget from './BrokenWidget.vue'
+<\/script>
+
+<template>
+  <p>바깥 화면은 계속 동작합니다.</p>
+  <ErrorBoundary>
+    <BrokenWidget />
+    <template #fallback="{ error, retry }">
+      <p>위젯을 표시하지 못했습니다: {{ error.message }}</p>
+      <button @click="retry">다시 시도</button>
+    </template>
+  </ErrorBoundary>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="error-boundary" data-file="ErrorBoundary.vue">
+<script setup>
+import { onErrorCaptured, ref } from 'vue'
+
+const error = ref(null)
+
+onErrorCaptured((e) => {
+  error.value = e
+  // 여기서 오류 수집 도구로 보냅니다.
+  return false // 바깥으로 더 전달하지 않습니다.
+})
+const retry = () => { error.value = null }
+<\/script>
+
+<template>
+  <slot v-if="error" name="fallback" :error="error" :retry="retry" />
+  <slot v-else />
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="error-boundary" data-file="BrokenWidget.vue">
+<script setup>
+import { ref } from 'vue'
+
+const data = ref({ title: '정상 위젯' })
+<\/script>
+
+<template>
+  <p>{{ data.title.toUpperCase() }}</p>
+  <button @click="data = {}">오류 내기</button>
+</template>
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="form-logic" data-file="fakeApi.js">
+// 서버를 흉내 냅니다. taken@test.com은 이미 가입된 이메일로 처리합니다.
+export async function signUp(values) {
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  if (values.email === 'taken@test.com') {
+    const error = new Error('가입하지 못했습니다.')
+    error.fields = { email: '이미 가입된 이메일입니다.' }
+    throw error
+  }
+}
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="api-client" data-file="api.js">
+const BASE = 'https://jsonplaceholder.typicode.com'
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export class ApiError extends Error {
+  constructor(status, data) {
+    super(`요청 실패 (${status})`)
+    this.name = 'ApiError'
+    this.status = status
+    this.data = data
+  }
+}
+
+async function send(path, { body, timeout = 5000, signal, headers, ...options }) {
+  const controller = new AbortController()
+  const abort = () => controller.abort(signal.reason)
+  if (signal?.aborted) abort()
+  signal?.addEventListener('abort', abort)
+  const timer = setTimeout(
+    () => controller.abort(new DOMException('응답 시간이 초과됐습니다.', 'TimeoutError')),
+    timeout,
+  )
+  try {
+    const res = await fetch(BASE + path, {
+      ...options,
+      signal: controller.signal,
+      headers: {
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        // Authorization: `Bearer ${token}`,
+        ...headers,
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    const text = await res.text()
+    let data = null
+    try { data = text ? JSON.parse(text) : null } catch { data = text }
+    if (!res.ok) throw new ApiError(res.status, data)
+    return data
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', abort)
+  }
+}
+
+export async function request(path, { method = 'GET', retries = 2, ...options } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await send(path, { method, ...options })
+    } catch (error) {
+      const temporary = !(error instanceof ApiError) || error.status >= 500
+      const canRetry = method === 'GET' && temporary && !options.signal?.aborted
+      if (!canRetry || attempt >= retries) throw error
+      await wait(300 * 2 ** attempt)
+    }
+  }
+}
+
+export const api = {
+  get: (path, options) => request(path, options),
+  post: (path, body, options) => request(path, { ...options, method: 'POST', body }),
+  put: (path, body, options) => request(path, { ...options, method: 'PUT', body }),
+  delete: (path, options) => request(path, { ...options, method: 'DELETE' }),
+}
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="race" data-file="fakeApi.js">
+const words = ['리액트', '리덕스', '리스트', '뷰', '뷰엑스', '라우터']
+
+// 짧은 검색어일수록 늦게 응답합니다. 취소하면 fetch처럼 AbortError를 던집니다.
+export function searchWords(keyword, { signal }) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => resolve(words.filter((w) => w.includes(keyword))),
+      keyword.length === 1 ? 1200 : 300,
+    )
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(new DOMException('취소됨', 'AbortError'))
+    })
+  })
+}
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="optimistic" data-file="fakeApi.js">
+// 2번 글은 항상 실패합니다.
+export async function saveLike(id) {
+  await new Promise((resolve) => setTimeout(resolve, 700))
+  if (id === 2) throw new Error('저장하지 못해 되돌렸습니다.')
+}
+</script>
+
+<script type="text/plain" data-framework="vue3" data-example="infinite" data-file="fakeApi.js">
+const TOTAL = 45
+const SIZE = 15
+
+export async function fetchPage(page) {
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  const start = (page - 1) * SIZE
+  return {
+    items: Array.from({ length: Math.min(SIZE, TOTAL - start) }, (_, i) => start + i + 1),
+    hasMore: page * SIZE < TOTAL,
+  }
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="text" data-file="App.jsx" data-note="입력값은 항상 문자열이므로 숫자는 직접 바꿔야 합니다. 여러 칸은 name 속성과 객체 상태 하나로 묶으면 편합니다.">
+import { useState } from 'react'
+
+export default function App() {
+  const [name, setName] = useState('')
+  const [age, setAge] = useState(20)
+  const [form, setForm] = useState({ email: '', phone: '' })
+
+  const onFormChange = (e) => {
+    const { name, value } = e.target
+    setForm((prev) => ({ ...prev, [name]: value.trim() }))
+  }
+
+  return (
+    <>
+      <p><input value={name} onChange={(e) => setName(e.target.value)} placeholder="이름" /></p>
+      <p>
+        <input
+          type="number"
+          value={age}
+          onChange={(e) => setAge(e.target.value === '' ? '' : Number(e.target.value))}
+          placeholder="나이"
+        />
+      </p>
+      <p><input name="email" value={form.email} onChange={onFormChange} placeholder="이메일 (공백 제거)" /></p>
+      <p><input name="phone" value={form.phone} onChange={onFormChange} placeholder="전화번호" /></p>
+      <button onClick={() => setName('홍길동')}>이름 채우기</button>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="textarea" data-file="App.jsx" data-note="HTML과 달리 내용을 태그 사이에 넣지 않고 value로 연결합니다.">
+import { useState } from 'react'
+
+const MAX = 100
+
+export default function App() {
+  const [memo, setMemo] = useState('')
+
+  return (
+    <>
+      <textarea
+        value={memo}
+        onChange={(e) => setMemo(e.target.value)}
+        maxLength={MAX}
+        rows={4}
+        placeholder="메모"
+      />
+      <p>{memo.length} / {MAX}자</p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="checkbox" data-file="App.jsx" data-note="체크박스는 value가 아니라 checked를 씁니다.">
+import { useState } from 'react'
+
+export default function App() {
+  const [agree, setAgree] = useState(false)
+  const [receive, setReceive] = useState('N')
+
+  return (
+    <>
+      <label>
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+        약관에 동의합니다
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={receive === 'Y'}
+          onChange={(e) => setReceive(e.target.checked ? 'Y' : 'N')}
+        />
+        알림 받기
+      </label>
+      <p><button disabled={!agree}>다음</button></p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="checkbox-group" data-file="App.jsx" data-note="배열은 push로 바꾸지 말고 새 배열을 만들어 넣어야 화면이 갱신됩니다.">
+import { useState } from 'react'
+
+const options = [
+  { id: 'vue', label: 'Vue' },
+  { id: 'react', label: 'React' },
+  { id: 'svelte', label: 'Svelte' },
+]
+
+export default function App() {
+  const [selected, setSelected] = useState(['react'])
+  const allChecked = selected.length === options.length
+
+  const toggle = (id) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  const toggleAll = (e) => setSelected(e.target.checked ? options.map((o) => o.id) : [])
+
+  return (
+    <>
+      <label><input type="checkbox" checked={allChecked} onChange={toggleAll} /> 전체 선택</label>
+      <hr />
+      {options.map((o) => (
+        <label key={o.id}>
+          <input type="checkbox" checked={selected.includes(o.id)} onChange={() => toggle(o.id)} />
+          {o.label}
+        </label>
+      ))}
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="radio" data-file="App.jsx" data-note="e.target.value는 문자열입니다. 숫자가 필요하면 onChange에서 원래 값을 그대로 넣으세요.">
+import { useState } from 'react'
+
+const sizes = ['S', 'M', 'L']
+
+export default function App() {
+  const [size, setSize] = useState('M')
+  const [count, setCount] = useState(1)
+
+  return (
+    <>
+      <p>
+        {sizes.map((s) => (
+          <label key={s}>
+            <input
+              type="radio"
+              name="size"
+              value={s}
+              checked={size === s}
+              onChange={(e) => setSize(e.target.value)}
+            />
+            {s}
+          </label>
+        ))}
+      </p>
+      <p>
+        {[1, 2, 3].map((n) => (
+          <label key={n}>
+            <input type="radio" name="count" checked={count === n} onChange={() => setCount(n)} />
+            {n}개
+          </label>
+        ))}
+      </p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="select" data-file="App.jsx" data-note="option에 selected를 쓰지 않고 select의 value로 선택값을 정합니다.">
+import { useState } from 'react'
+
+const regions = {
+  서울: ['강남구', '마포구', '종로구'],
+  부산: ['해운대구', '수영구'],
+}
+
+export default function App() {
+  const [city, setCity] = useState('')
+  const [district, setDistrict] = useState('')
+  const [tags, setTags] = useState([])
+
+  const onCityChange = (e) => {
+    setCity(e.target.value)
+    setDistrict('')
+  }
+
+  return (
+    <>
+      <p>
+        <select value={city} onChange={onCityChange}>
+          <option value="" disabled>시/도 선택</option>
+          {Object.keys(regions).map((name) => <option key={name}>{name}</option>)}
+        </select>
+        <select value={district} onChange={(e) => setDistrict(e.target.value)} disabled={!city}>
+          <option value="" disabled>구 선택</option>
+          {(regions[city] ?? []).map((d) => <option key={d}>{d}</option>)}
+        </select>
+      </p>
+      <p>
+        <select
+          multiple
+          size={3}
+          value={tags}
+          onChange={(e) => setTags(Array.from(e.target.selectedOptions, (o) => o.value))}
+        >
+          <option>HTML</option>
+          <option>CSS</option>
+          <option>JavaScript</option>
+        </select>
+      </p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="pickers" data-file="App.jsx" data-note="날짜 값은 Date 객체가 아니라 &#x27;YYYY-MM-DD&#x27; 문자열입니다.">
+import { useState } from 'react'
+
+export default function App() {
+  const [date, setDate] = useState('')
+  const [time, setTime] = useState('09:00')
+  const [volume, setVolume] = useState(50)
+  const [color, setColor] = useState('#0b7490')
+
+  return (
+    <>
+      <p>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+      </p>
+      <p>
+        <label>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={volume}
+            onChange={(e) => setVolume(Number(e.target.value))}
+          />
+          {volume}
+        </label>
+      </p>
+      <p>
+        <label>
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} /> {color}
+        </label>
+      </p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="file" data-file="App.jsx" data-note="파일 입력에는 value를 연결할 수 없습니다. onChange에서 files를 읽으세요.">
+import { useEffect, useState } from 'react'
+
+export default function App() {
+  const [file, setFile] = useState(null)
+  const [preview, setPreview] = useState('')
+
+  useEffect(() => {
+    if (!file) {
+      setPreview('')
+      return
+    }
+    const url = URL.createObjectURL(file)
+    setPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+
+  // 서버로 보낼 때
+  // const form = new FormData()
+  // form.append('file', file)
+  // await fetch('/api/upload', { method: 'POST', body: form })
+
+  return (
+    <>
+      <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0] ?? null)} />
+      {file && <p>{file.name} ({Math.ceil(file.size / 1024)}KB)</p>}
+      {preview && <img src={preview} alt="선택한 이미지" style={{ maxWidth: 200 }} />}
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="validation" data-file="App.jsx">
+import { useState } from 'react'
+
+function validate(form) {
+  const e = {}
+  if (!/^\S+@\S+\.\S+$/.test(form.email)) e.email = '이메일 형식을 확인해 주세요.'
+  if (form.password.length < 8) e.password = '8자 이상 입력해 주세요.'
+  return e
+}
+
+export default function App() {
+  const [form, setForm] = useState({ email: '', password: '' })
+  const [errors, setErrors] = useState({})
+  const [done, setDone] = useState(false)
+
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+
+  const onSubmit = (e) => {
+    e.preventDefault()
+    const next = validate(form)
+    const ok = Object.keys(next).length === 0
+    setErrors(next)
+    setDone(ok)
+    // if (ok) fetch('/api/login', { method: 'POST', body: JSON.stringify(form) })
+  }
+
+  return (
+    <form noValidate onSubmit={onSubmit}>
+      <p>
+        <input name="email" type="email" value={form.email} onChange={onChange} placeholder="이메일" />
+        <br />
+        {errors.email && <small style={{ color: 'crimson' }}>{errors.email}</small>}
+      </p>
+      <p>
+        <input
+          name="password"
+          type="password"
+          value={form.password}
+          onChange={onChange}
+          placeholder="비밀번호"
+          autoComplete="off"
+        />
+        <br />
+        {errors.password && <small style={{ color: 'crimson' }}>{errors.password}</small>}
+      </p>
+      <button>제출</button> {done && <span>통과했습니다.</span>}
+    </form>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="dynamic-fields" data-file="App.jsx" data-note="key에 배열 순번을 쓰면 중간 행을 지울 때 입력값이 섞일 수 있습니다. 고유 id를 쓰세요.">
+import { useRef, useState } from 'react'
+
+export default function App() {
+  const nextId = useRef(2)
+  const [rows, setRows] = useState([{ id: 1, name: '', qty: 1 }])
+
+  const add = () => setRows([...rows, { id: nextId.current++, name: '', qty: 1 }])
+  const remove = (id) => setRows(rows.filter((r) => r.id !== id))
+  const update = (id, patch) => setRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+
+  return (
+    <>
+      {rows.map((row) => (
+        <p key={row.id}>
+          <input
+            value={row.name}
+            onChange={(e) => update(row.id, { name: e.target.value })}
+            placeholder="품목"
+            size={10}
+          />
+          <input
+            type="number"
+            min="1"
+            value={row.qty}
+            onChange={(e) => update(row.id, { qty: Number(e.target.value) })}
+            style={{ width: 70 }}
+          />
+          <button disabled={rows.length === 1} onClick={() => remove(row.id)}>삭제</button>
+        </p>
+      ))}
+      <button onClick={add}>행 추가</button>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="props" data-file="App.jsx" data-note="자식은 props를 직접 바꾸지 않습니다. 바꿔야 하면 부모에게 알리세요.">
+import { useState } from 'react'
+import UserCard from './UserCard.jsx'
+
+export default function App() {
+  const [name, setName] = useState('김철수')
+  const [age, setAge] = useState(30)
+
+  return (
+    <>
+      <input value={name} onChange={(e) => setName(e.target.value)} />
+      <button onClick={() => setAge(age + 1)}>나이 +1</button>
+      <UserCard name={name} age={age} />
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="props" data-file="UserCard.jsx">
+export default function UserCard({ name, age = 0 }) {
+  return <p>자식이 받은 값: <b>{name}</b>, {age}세</p>
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="emit" data-file="App.jsx" data-note="React에는 emit이 없습니다. 부모가 함수를 넘기고 자식이 그 함수를 호출합니다.">
+import { useState } from 'react'
+import AddForm from './AddForm.jsx'
+
+export default function App() {
+  const [messages, setMessages] = useState([])
+
+  return (
+    <>
+      <AddForm onAdd={(text) => setMessages((prev) => [...prev, text])} />
+      <ul>
+        {messages.map((m, i) => <li key={i}>{m}</li>)}
+      </ul>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="emit" data-file="AddForm.jsx">
+import { useState } from 'react'
+
+export default function AddForm({ onAdd }) {
+  const [text, setText] = useState('')
+
+  const submit = (e) => {
+    e.preventDefault()
+    if (!text.trim()) return
+    onAdd(text.trim())
+    setText('')
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="부모에게 보낼 글" />
+      <button>보내기</button>
+    </form>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="two-way" data-file="App.jsx" data-note="React에는 v-model이 없습니다. value와 onChange를 한 쌍으로 넘깁니다.">
+import { useState } from 'react'
+import BaseInput from './BaseInput.jsx'
+
+export default function App() {
+  const [nickname, setNickname] = useState('초기값')
+  const [city, setCity] = useState('서울')
+
+  return (
+    <>
+      <BaseInput label="닉네임" value={nickname} onChange={setNickname} />
+      <BaseInput label="도시" value={city} onChange={setCity} />
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="two-way" data-file="BaseInput.jsx">
+export default function BaseInput({ label, value, onChange, ...rest }) {
+  return (
+    <p>
+      <label>
+        {label} <input {...rest} value={value} onChange={(e) => onChange(e.target.value)} />
+      </label>
+    </p>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="slot" data-file="App.jsx" data-note="Vue의 기본 슬롯은 children, 이름 있는 슬롯은 JSX를 담은 props, 범위 슬롯은 함수 props에 해당합니다.">
+import BaseCard from './BaseCard.jsx'
+
+export default function App() {
+  return (
+    <BaseCard
+      items={['사과', '바나나']}
+      header={<b>과일 목록</b>}
+      renderItem={(item, index) => `${index + 1}. ${item}`}
+    >
+      children에 들어가는 내용입니다.
+    </BaseCard>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="slot" data-file="BaseCard.jsx">
+export default function BaseCard({ items = [], header = '제목 없음', renderItem, children }) {
+  return (
+    <div style={{ border: '1px solid #8888', borderRadius: 8, padding: 12 }}>
+      {header}
+      {items.map((item, index) => (
+        <p key={item}>{renderItem ? renderItem(item, index) : item}</p>
+      ))}
+      {children}
+    </div>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="provide" data-file="App.jsx" data-note="React 19부터 &lt;ThemeContext value={...}&gt;로 쓸 수 있습니다. 18 이하는 &lt;ThemeContext.Provider value={...}&gt;를 쓰세요.">
+import { useState } from 'react'
+import { ThemeContext } from './ThemeContext.js'
+import MiddleBox from './MiddleBox.jsx'
+
+export default function App() {
+  const [theme, setTheme] = useState('light')
+  const toggle = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'))
+
+  return (
+    <ThemeContext value={{ theme, toggle }}>
+      <MiddleBox />
+    </ThemeContext>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="provide" data-file="ThemeContext.js">
+import { createContext } from 'react'
+
+export const ThemeContext = createContext(null)
+</script>
+
+<script type="text/plain" data-framework="react" data-example="provide" data-file="MiddleBox.jsx">
+import DeepChild from './DeepChild.jsx'
+
+export default function MiddleBox() {
+  return <div>중간 컴포넌트 (아무것도 전달하지 않음) <DeepChild /></div>
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="provide" data-file="DeepChild.jsx">
+import { useContext } from 'react'
+import { ThemeContext } from './ThemeContext.js'
+
+export default function DeepChild() {
+  const { theme, toggle } = useContext(ThemeContext)
+  return <p>테마: <b>{theme}</b> <button onClick={toggle}>바꾸기</button></p>
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="ref" data-file="App.jsx" data-note="React 19부터 ref를 일반 props처럼 받습니다. 18 이하는 자식을 forwardRef로 감싸세요.">
+import { useRef } from 'react'
+import CounterBox from './CounterBox.jsx'
+
+export default function App() {
+  const inputRef = useRef(null)
+  const counterRef = useRef(null)
+
+  return (
+    <>
+      <p>
+        <input ref={inputRef} placeholder="여기에 포커스" />
+        <button onClick={() => inputRef.current.focus()}>포커스</button>
+      </p>
+      <CounterBox ref={counterRef} />
+      <button onClick={() => counterRef.current.reset()}>부모에서 초기화</button>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="ref" data-file="CounterBox.jsx">
+import { useImperativeHandle, useState } from 'react'
+
+export default function CounterBox({ ref }) {
+  const [count, setCount] = useState(0)
+
+  // 공개한 것만 부모가 쓸 수 있습니다.
+  useImperativeHandle(ref, () => ({ reset: () => setCount(0) }), [])
+
+  return <p>자식 카운트: {count} <button onClick={() => setCount(count + 1)}>+1</button></p>
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="store" data-file="App.jsx" data-note="규모가 커지면 Zustand나 Redux Toolkit 같은 라이브러리를 많이 씁니다.">
+import { add, clear, useCart } from './cart.js'
+import CartBadge from './CartBadge.jsx'
+
+export default function App() {
+  const items = useCart()
+
+  return (
+    <>
+      <CartBadge />
+      <button onClick={() => add('사과')}>사과 담기</button>
+      <button onClick={() => add('우유')}>우유 담기</button>
+      <button onClick={clear} disabled={items.length === 0}>비우기</button>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="store" data-file="CartBadge.jsx">
+import { useCart } from './cart.js'
+
+export default function CartBadge() {
+  const items = useCart()
+  return <p>장바구니 <b>{items.length}</b>개: {items.join(', ') || '비어 있음'}</p>
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="store" data-file="cart.js">
+import { useSyncExternalStore } from 'react'
+
+let items = []
+const listeners = new Set()
+
+function set(next) {
+  items = next
+  listeners.forEach((fn) => fn())
+}
+function subscribe(fn) {
+  listeners.add(fn)
+  return () => listeners.delete(fn)
+}
+
+export const add = (name) => set([...items, name])
+export const clear = () => set([])
+export const useCart = () => useSyncExternalStore(subscribe, () => items)
+</script>
+
+<script type="text/plain" data-framework="react" data-example="condition" data-file="App.jsx" data-note="{count &amp;&amp; &lt;p/&gt;}에서 count가 0이면 화면에 0이 나옵니다. count &gt; 0 &amp;&amp; 처럼 조건을 분명히 쓰세요.">
+import { useState } from 'react'
+
+export default function App() {
+  const [status, setStatus] = useState('loading')
+  const [visible, setVisible] = useState(true)
+
+  return (
+    <>
+      <select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <option>loading</option>
+        <option>success</option>
+        <option>error</option>
+      </select>
+      {status === 'loading' && <p>불러오는 중</p>}
+      {status === 'success' && <p>완료했습니다</p>}
+      {status === 'error' && <p>문제가 생겼습니다</p>}
+
+      <button onClick={() => setVisible(!visible)}>표시 전환</button>
+      {visible ? <p>보이는 상태</p> : <p>숨긴 상태</p>}
+      <p style={{ display: visible ? 'block' : 'none' }}>숨겨도 DOM에 남아 있습니다</p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="list" data-file="App.jsx">
+import { useRef, useState } from 'react'
+
+export default function App() {
+  const nextId = useRef(3)
+  const [text, setText] = useState('')
+  const [editingId, setEditingId] = useState(null)
+  const [todos, setTodos] = useState([
+    { id: 1, text: '장보기', done: false },
+    { id: 2, text: '운동하기', done: true },
+  ])
+
+  const add = (e) => {
+    e.preventDefault()
+    if (!text.trim()) return
+    setTodos([...todos, { id: nextId.current++, text: text.trim(), done: false }])
+    setText('')
+  }
+  const update = (id, patch) => setTodos(todos.map((t) => (t.id === id ? { ...t, ...patch } : t)))
+  const remove = (id) => setTodos(todos.filter((t) => t.id !== id))
+
+  return (
+    <>
+      <form onSubmit={add}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="할 일" />
+        <button>추가</button>
+      </form>
+      {todos.map((todo) => (
+        <p key={todo.id}>
+          <input
+            type="checkbox"
+            checked={todo.done}
+            onChange={(e) => update(todo.id, { done: e.target.checked })}
+            aria-label={todo.text}
+          />{' '}
+          {editingId === todo.id ? (
+            <>
+              <input value={todo.text} onChange={(e) => update(todo.id, { text: e.target.value })} />
+              <button onClick={() => setEditingId(null)}>저장</button>
+            </>
+          ) : (
+            <>
+              <span style={{ textDecoration: todo.done ? 'line-through' : 'none' }}>{todo.text}</span>{' '}
+              <button onClick={() => setEditingId(todo.id)}>수정</button>
+              <button onClick={() => remove(todo.id)}>삭제</button>
+            </>
+          )}
+        </p>
+      ))}
+      {todos.length === 0 && <p>할 일이 없습니다.</p>}
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="class-style" data-file="App.jsx" data-note="class 대신 className을 쓰고, style에는 카멜 표기 속성을 담은 객체를 넣습니다.">
+import { useState } from 'react'
+import './App.css'
+
+export default function App() {
+  const [active, setActive] = useState(true)
+  const [size, setSize] = useState(18)
+  const [variant, setVariant] = useState('info')
+
+  const className = ['box', `box-${variant}`, active && 'box-active'].filter(Boolean).join(' ')
+
+  return (
+    <>
+      <label>
+        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> 활성
+      </label>
+      <label>
+        <input type="range" min="12" max="32" value={size} onChange={(e) => setSize(Number(e.target.value))} />
+        {size}px
+      </label>
+      <select value={variant} onChange={(e) => setVariant(e.target.value)}>
+        <option>info</option>
+        <option>danger</option>
+      </select>
+      <p className={className} style={{ fontSize: size }}>미리보기</p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="class-style" data-file="App.css">
+.box { padding: 10px; border: 2px solid transparent; }
+.box-info { color: #1c6fb8; }
+.box-danger { color: #c62828; }
+.box-active { border-color: currentColor; }
+</script>
+
+<script type="text/plain" data-framework="react" data-example="event" data-file="App.jsx" data-note="인자를 넘길 때는 onClick={() =&gt; write(&#x27;값&#x27;)}처럼 함수로 감쌉니다. onClick={write(&#x27;값&#x27;)}은 렌더링할 때 바로 실행됩니다.">
+import { useState } from 'react'
+
+export default function App() {
+  const [log, setLog] = useState([])
+  const write = (msg) => setLog((prev) => [msg, ...prev].slice(0, 5))
+
+  const onKeyDown = (e) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return // 한글 조합 확정용 엔터는 건너뜁니다.
+    write(`엔터: ${e.target.value}`)
+  }
+  const onLink = (e) => {
+    e.preventDefault()
+    write('이동 막음')
+  }
+  const onInner = (e) => {
+    e.stopPropagation()
+    write('안쪽만 클릭')
+  }
+
+  return (
+    <>
+      <p><input placeholder="입력 후 엔터" onKeyDown={onKeyDown} /></p>
+      <button onClick={() => write('인자 전달')}>인자 전달</button>
+      <button onClick={(e) => write(`좌표 ${e.clientX}, ${e.clientY}`)}>이벤트 객체</button>
+      <p><a href="https://example.com" onClick={onLink}>기본 동작 막기</a></p>
+      <div style={{ padding: 10, border: '1px dashed' }} onClick={() => write('바깥 클릭')}>
+        바깥 <button onClick={onInner}>전파 막기</button>
+      </div>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="computed" data-file="App.jsx" data-note="가벼운 계산은 변수로 충분합니다. useMemo는 계산이 무거울 때만 쓰세요.">
+import { useMemo, useState } from 'react'
+
+export default function App() {
+  const [price, setPrice] = useState(12000)
+  const [qty, setQty] = useState(2)
+  const [coupon, setCoupon] = useState(false)
+
+  const subtotal = price * qty
+  const total = useMemo(() => (coupon ? subtotal * 0.9 : subtotal), [coupon, subtotal])
+
+  return (
+    <>
+      <p>
+        <input
+          type="number"
+          step="1000"
+          value={price}
+          onChange={(e) => setPrice(Number(e.target.value))}
+          style={{ width: 110 }}
+        />{' '}
+        ×{' '}
+        <input
+          type="number"
+          min="1"
+          value={qty}
+          onChange={(e) => setQty(Number(e.target.value))}
+          style={{ width: 70 }}
+        />
+      </p>
+      <label>
+        <input type="checkbox" checked={coupon} onChange={(e) => setCoupon(e.target.checked)} /> 10% 할인
+      </label>
+      <p>합계 <b>{total.toLocaleString()}원</b></p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="watch" data-file="App.jsx" data-note="useEffect는 첫 렌더링 뒤에도 실행됩니다. 사용자의 입력에 바로 반응하는 일이라면 이벤트 핸들러에서 처리하는 편이 단순합니다.">
+import { useEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [keyword, setKeyword] = useState('')
+  const [form, setForm] = useState({ name: '', city: '' })
+  const [log, setLog] = useState([])
+  const before = useRef(keyword)
+
+  useEffect(() => {
+    if (before.current === keyword) return // 첫 실행은 건너뜁니다.
+    const text = `검색어: "${before.current}" → "${keyword}"`
+    before.current = keyword
+    setLog((prev) => [text, ...prev].slice(0, 4))
+  }, [keyword])
+
+  useEffect(() => {
+    if (form.name) setLog((prev) => [`이름: ${form.name}`, ...prev].slice(0, 4))
+  }, [form.name]) // 객체 전체 대신 필요한 값만 넣습니다.
+
+  return (
+    <>
+      <p><input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="검색어" /></p>
+      <p>
+        <input
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          placeholder="이름"
+        />
+      </p>
+      <p>
+        <input
+          value={form.city}
+          onChange={(e) => setForm({ ...form, city: e.target.value })}
+          placeholder="도시 (감시하지 않음)"
+        />
+      </p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="lifecycle" data-file="App.jsx" data-note="StrictMode를 켠 개발 환경에서는 정리 누락을 찾으려고 effect를 한 번 더 실행합니다.">
+import { useState } from 'react'
+import TimerBox from './TimerBox.jsx'
+
+export default function App() {
+  const [show, setShow] = useState(true)
+
+  return (
+    <>
+      <button onClick={() => setShow(!show)}>{show ? '없애기' : '나타내기'}</button>
+      {show && <TimerBox />}
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="lifecycle" data-file="TimerBox.jsx">
+import { useEffect, useState } from 'react'
+
+export default function TimerBox() {
+  const [seconds, setSeconds] = useState(0)
+
+  useEffect(() => {
+    // 나타날 때
+    const timer = setInterval(() => setSeconds((s) => s + 1), 1000)
+    // 사라질 때
+    return () => clearInterval(timer)
+  }, [])
+
+  return <p>{seconds}초 지났습니다</p>
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="tabs" data-file="App.jsx">
+import { useState } from 'react'
+
+const tabs = [
+  { id: 'info', label: '정보', text: '상품 정보입니다.' },
+  { id: 'review', label: '후기', text: '후기 12개가 있습니다.' },
+  { id: 'qna', label: '문의', text: '문의 내역입니다.' },
+]
+
+export default function App() {
+  const [current, setCurrent] = useState('info')
+
+  return (
+    <>
+      <div role="tablist">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={current === t.id}
+            style={{ fontWeight: current === t.id ? 700 : 400 }}
+            onClick={() => setCurrent(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <p role="tabpanel">{tabs.find((t) => t.id === current).text}</p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="accordion" data-file="App.jsx">
+import { useState } from 'react'
+
+const items = [
+  { id: 1, q: '배송은 얼마나 걸리나요?', a: '보통 2~3일 걸립니다.' },
+  { id: 2, q: '환불할 수 있나요?', a: '7일 안에 신청하세요.' },
+]
+
+export default function App() {
+  const [openId, setOpenId] = useState(1)
+
+  return items.map((item) => {
+    const open = openId === item.id
+    return (
+      <div key={item.id}>
+        <button aria-expanded={open} onClick={() => setOpenId(open ? null : item.id)}>
+          {open ? '−' : '+'} {item.q}
+        </button>
+        {open && <p>{item.a}</p>}
+      </div>
+    )
+  })
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="modal" data-file="App.jsx" data-note="createPortal은 모달을 body로 옮겨 부모의 overflow나 z-index 영향을 받지 않게 합니다.">
+import { useState } from 'react'
+import BaseModal from './BaseModal.jsx'
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+  const [result, setResult] = useState('')
+
+  const confirm = () => {
+    setResult('확인함')
+    setOpen(false)
+  }
+
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>모달 열기</button>
+      <p>{result}</p>
+      {open && (
+        <BaseModal onClose={() => setOpen(false)}>
+          <h3>저장할까요?</h3>
+          <button onClick={confirm}>확인</button>
+          <button onClick={() => setOpen(false)}>취소</button>
+        </BaseModal>
+      )}
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="modal" data-file="BaseModal.jsx">
+import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
+import './BaseModal.css'
+
+export default function BaseModal({ onClose, children }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return createPortal(
+    <div className="backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="modal" role="dialog" aria-modal="true">{children}</div>
+    </div>,
+    document.body,
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="modal" data-file="BaseModal.css">
+.backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgb(0 0 0 / 0.5); }
+.modal { min-width: 280px; padding: 20px; border-radius: 10px; background: #fff; color: #222; }
+</script>
+
+<script type="text/plain" data-framework="react" data-example="toast" data-file="App.jsx">
+import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import './App.css'
+
+export default function App() {
+  const nextId = useRef(1)
+  const [toasts, setToasts] = useState([])
+
+  const show = (text) => {
+    const id = nextId.current++
+    setToasts((prev) => [...prev, { id, text }])
+    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 2500)
+  }
+
+  return (
+    <>
+      <button onClick={() => show('저장했습니다')}>저장</button>
+      <button onClick={() => show('삭제했습니다')}>삭제</button>
+      {createPortal(
+        <div className="toasts" role="status">
+          {toasts.map((t) => <div key={t.id} className="toast">{t.text}</div>)}
+        </div>,
+        document.body,
+      )}
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="toast" data-file="App.css">
+.toasts { position: fixed; right: 20px; bottom: 20px; z-index: 100; }
+.toast { margin-top: 8px; padding: 10px 16px; border-radius: 8px; background: #222; color: #fff; animation: toast-in 0.25s; }
+@keyframes toast-in { from { opacity: 0; } }
+</script>
+
+<script type="text/plain" data-framework="react" data-example="dropdown" data-file="App.jsx">
+import { useEffect, useRef, useState } from 'react'
+import './App.css'
+
+export default function App() {
+  const box = useRef(null)
+  const [open, setOpen] = useState(false)
+  const [picked, setPicked] = useState('정렬 방식')
+
+  useEffect(() => {
+    if (!open) return
+    const onOutside = (e) => { if (!box.current?.contains(e.target)) setOpen(false) }
+    document.addEventListener('mousedown', onOutside)
+    return () => document.removeEventListener('mousedown', onOutside)
+  }, [open])
+
+  const pick = (name) => {
+    setPicked(name)
+    setOpen(false)
+  }
+
+  return (
+    <div ref={box} style={{ position: 'relative', display: 'inline-block' }}>
+      <button aria-expanded={open} onClick={() => setOpen(!open)}>{picked} ▾</button>
+      {open && (
+        <div className="menu">
+          {['최신순', '인기순', '가격순'].map((n) => (
+            <button key={n} onClick={() => pick(n)}>{n}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="dropdown" data-file="App.css">
+.menu { position: absolute; z-index: 10; display: grid; min-width: 130px; padding: 6px; border-radius: 8px; background: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 0.25); }
+</script>
+
+<script type="text/plain" data-framework="react" data-example="table" data-file="App.jsx">
+import { useState } from 'react'
+
+const PER_PAGE = 4
+const rows = Array.from({ length: 13 }, (_, i) => ({
+  id: i + 1, name: `상품 ${i + 1}`, price: ((i * 37) % 13 + 1) * 1000,
+}))
+
+export default function App() {
+  const [keyword, setKeyword] = useState('')
+  const [sort, setSort] = useState({ key: 'id', asc: true })
+  const [page, setPage] = useState(1)
+
+  const filtered = rows
+    .filter((r) => r.name.includes(keyword))
+    .sort((a, b) => (a[sort.key] > b[sort.key] ? 1 : -1) * (sort.asc ? 1 : -1))
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PER_PAGE))
+  const visible = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
+
+  const sortBy = (key) => setSort({ key, asc: sort.key === key ? !sort.asc : true })
+  const onSearch = (e) => {
+    setKeyword(e.target.value)
+    setPage(1)
+  }
+
+  return (
+    <>
+      <input value={keyword} onChange={onSearch} placeholder="상품 검색" />
+      <table>
+        <thead>
+          <tr>
+            <th><button onClick={() => sortBy('id')}>번호</button></th>
+            <th>이름</th>
+            <th><button onClick={() => sortBy('price')}>가격</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          {visible.map((r) => (
+            <tr key={r.id}>
+              <td>{r.id}</td>
+              <td>{r.name}</td>
+              <td>{r.price.toLocaleString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        <button disabled={page === 1} onClick={() => setPage(page - 1)}>이전</button>
+        {page} / {pageCount}{' '}
+        <button disabled={page === pageCount} onClick={() => setPage(page + 1)}>다음</button>
+      </p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="fetch" data-file="App.jsx" data-note="fetch는 404나 500에서도 예외를 던지지 않으므로 res.ok를 꼭 확인하세요. AbortController로 이전 요청을 취소하면 늦게 온 응답이 화면을 덮지 않습니다.">
+import { useEffect, useState } from 'react'
+
+const API = 'https://jsonplaceholder.typicode.com'
+
+export default function App() {
+  const [request, setRequest] = useState({ path: '/users?_limit=3' })
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function load() {
+      setLoading(true)
+      setError('')
+      try {
+        const res = await fetch(API + request.path, { signal: controller.signal })
+        if (!res.ok) throw new Error(`요청 실패 (${res.status})`)
+        setUsers(await res.json())
+      } catch (e) {
+        if (e.name !== 'AbortError') setError(e.message)
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }
+
+    load()
+    return () => controller.abort()
+  }, [request])
+
+  // POST
+  // await fetch(API + '/users', {
+  //   method: 'POST',
+  //   headers: { 'Content-Type': 'application/json' },
+  //   body: JSON.stringify({ name: '홍길동' }),
+  // })
+
+  return (
+    <>
+      <button onClick={() => setRequest({ path: '/users?_limit=3' })}>다시 불러오기</button>
+      <button onClick={() => setRequest({ path: '/wrong-path' })}>오류 내기</button>
+      {loading && <p>불러오는 중</p>}
+      {!loading && error && <p>{error}</p>}
+      {!loading && !error && (
+        <ul>{users.map((u) => <li key={u.id}>{u.name}</li>)}</ul>
+      )}
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="debounce" data-file="App.jsx">
+import { useEffect, useState } from 'react'
+
+export default function App() {
+  const [keyword, setKeyword] = useState('')
+  const [searched, setSearched] = useState('')
+  const [calls, setCalls] = useState(0)
+
+  useEffect(() => {
+    if (keyword === searched) return
+    const timer = setTimeout(() => {
+      setSearched(keyword)
+      setCalls((n) => n + 1) // 여기서 API를 호출합니다.
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [keyword, searched])
+
+  return (
+    <>
+      <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="빠르게 입력해 보세요" />
+      <p>검색한 단어: {searched || '없음'} (호출 {calls}번)</p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="storage" data-file="App.jsx" data-note="useState에 함수를 넘기면 첫 렌더링에서만 저장소를 읽습니다.">
+import { useEffect, useState } from 'react'
+
+const KEY = 'demo-settings-react'
+
+export default function App() {
+  const [settings, setSettings] = useState(
+    () => JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? { nickname: '', dark: false },
+  )
+
+  useEffect(() => {
+    localStorage.setItem(KEY, JSON.stringify(settings))
+  }, [settings])
+
+  return (
+    <>
+      <p>
+        <input
+          value={settings.nickname}
+          onChange={(e) => setSettings({ ...settings, nickname: e.target.value })}
+          placeholder="닉네임"
+        />
+      </p>
+      <label>
+        <input
+          type="checkbox"
+          checked={settings.dark}
+          onChange={(e) => setSettings({ ...settings, dark: e.target.checked })}
+        />
+        다크 모드
+      </label>
+      <p>새로고침해도 그대로 남습니다.</p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="reuse" data-file="App.jsx" data-note="커스텀 훅은 이름을 use로 시작하고, 조건문이나 반복문 안에서 호출하지 않습니다.">
+import { useCounter } from './useCounter.js'
+
+export default function App() {
+  const { count, increase, decrease } = useCounter(5)
+  const other = useCounter()
+
+  return (
+    <>
+      <p>
+        <button onClick={decrease}>−</button> {count} <button onClick={increase}>+</button>
+      </p>
+      <p>독립된 카운터: {other.count} <button onClick={other.increase}>+</button></p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="reuse" data-file="useCounter.js">
+import { useState } from 'react'
+
+export function useCounter(initial = 0) {
+  const [count, setCount] = useState(initial)
+  const increase = () => setCount((c) => c + 1)
+  const decrease = () => setCount((c) => c - 1)
+  return { count, increase, decrease }
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="router" data-file="App.jsx" data-note="이 페이지의 주소를 바꾸지 않으려고 MemoryRouter를 썼으니, 실제로는 BrowserRouter로 바꾸세요. React Router 7 기준이며, 6 이하는 react-router-dom에서 불러옵니다.">
+import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
+import UserPage from './UserPage.jsx'
+
+function Layout() {
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  return (
+    <>
+      <nav>
+        <Link to="/">홈</Link> | <Link to="/users/1">사용자 1</Link> | <Link to="/nothing">없는 주소</Link>
+      </nav>
+      <Routes>
+        <Route path="/" element={<p>홈 화면입니다.</p>} />
+        <Route path="/users/:id" element={<UserPage />} />
+        <Route path="*" element={<p>페이지를 찾을 수 없습니다.</p>} />
+      </Routes>
+      <button onClick={() => navigate('/users/2?tab=info')}>코드로 이동</button>
+      <p>현재 주소: {location.pathname + location.search}</p>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <MemoryRouter>
+      <Layout />
+    </MemoryRouter>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="router" data-file="UserPage.jsx">
+import { useParams, useSearchParams } from 'react-router'
+
+export default function UserPage() {
+  const { id } = useParams()
+  const [query] = useSearchParams()
+
+  return <p>사용자 번호: {id}, 탭: {query.get('tab') ?? '없음'}</p>
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="scratch" data-file="App.jsx">
+import { useState } from 'react'
+
+export default function App() {
+  const [value, setValue] = useState('')
+
+  return (
+    <>
+      <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="여기서 시작하세요" />
+      <p>{value}</p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="form-logic" data-file="App.jsx">
+import { useState } from 'react'
+import { signUp } from './fakeApi.js'
+import { useForm } from './useForm.js'
+
+const initial = { email: '', password: '', confirm: '' }
+const rules = {
+  email: (v) => !/^\S+@\S+\.\S+$/.test(v) && '이메일 형식을 확인해 주세요.',
+  password: (v) => v.length < 8 && '8자 이상 입력해 주세요.',
+  confirm: (v, all) => v !== all.password && '비밀번호가 서로 다릅니다.',
+}
+const fields = [
+  { name: 'email', label: '이메일', type: 'email' },
+  { name: 'password', label: '비밀번호', type: 'password' },
+  { name: 'confirm', label: '비밀번호 확인', type: 'password' },
+]
+
+export default function App() {
+  const [done, setDone] = useState(false)
+  const form = useForm({
+    initial,
+    rules,
+    async onSubmit(data) {
+      await signUp(data)
+      setDone(true)
+    },
+  })
+
+  if (done) return <p>가입했습니다.</p>
+  return (
+    <form noValidate onSubmit={form.submit}>
+      {fields.map((f) => {
+        const error = form.touched[f.name] && form.errors[f.name]
+        return (
+          <p key={f.name}>
+            <input
+              {...form.field(f.name)}
+              type={f.type}
+              placeholder={f.label}
+              autoComplete="off"
+              aria-invalid={Boolean(error)}
+            />
+            <br />
+            {error && <small style={{ color: 'crimson' }}>{error}</small>}
+          </p>
+        )
+      })}
+      <button disabled={form.submitting}>{form.submitting ? '처리 중' : '가입'}</button>
+    </form>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="form-logic" data-file="useForm.js">
+import { useState } from 'react'
+
+export function useForm({ initial, rules, onSubmit }) {
+  const [values, setValues] = useState(initial)
+  const [touched, setTouched] = useState({})
+  const [serverErrors, setServerErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+
+  const clientErrors = {}
+  for (const [name, rule] of Object.entries(rules)) {
+    const message = rule(values[name], values)
+    if (message) clientErrors[name] = message
+  }
+  const errors = { ...serverErrors, ...clientErrors }
+
+  const field = (name) => ({
+    name,
+    value: values[name],
+    onChange: (e) => {
+      const { value } = e.target
+      setValues((prev) => ({ ...prev, [name]: value }))
+      setServerErrors({}) // 값을 고치면 이전 서버 오류를 지웁니다.
+    },
+    onBlur: () => setTouched((prev) => ({ ...prev, [name]: true })),
+  })
+
+  async function submit(e) {
+    e.preventDefault()
+    setTouched(Object.fromEntries(Object.keys(rules).map((name) => [name, true])))
+    if (submitting || Object.keys(clientErrors).length) return
+    setSubmitting(true)
+    try {
+      await onSubmit(values)
+    } catch (error) {
+      if (!error.fields) throw error
+      setServerErrors(error.fields)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return { values, touched, errors, submitting, field, submit }
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="api-client" data-file="App.jsx">
+import { useState } from 'react'
+import { api, ApiError } from './api.js'
+
+export default function App() {
+  const [loading, setLoading] = useState(false)
+  const [result, setResult] = useState(null)
+  const [message, setMessage] = useState('')
+
+  async function run(task) {
+    setLoading(true)
+    setMessage('')
+    setResult(null)
+    try {
+      setResult(await task())
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) setMessage('찾는 글이 없습니다.')
+      else setMessage(error.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <>
+      <button disabled={loading} onClick={() => run(() => api.get('/posts/1'))}>조회</button>
+      <button disabled={loading} onClick={() => run(() => api.post('/posts', { title: '새 글' }))}>등록</button>
+      <button disabled={loading} onClick={() => run(() => api.get('/posts/99999'))}>없는 글</button>
+      {loading && <p>불러오는 중</p>}
+      {message && <p>{message}</p>}
+      {result && <p>#{result.id} {result.title}</p>}
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="race" data-file="App.jsx">
+import { useState } from 'react'
+import { useSearch } from './useSearch.js'
+
+export default function App() {
+  const [keyword, setKeyword] = useState('')
+  const { results, loading, error } = useSearch(keyword)
+
+  return (
+    <>
+      <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="리, 리액, 뷰" />
+      {loading && <p>검색 중</p>}
+      {error && <p>{error}</p>}
+      <ul>{results.map((w) => <li key={w}>{w}</li>)}</ul>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="race" data-file="useSearch.js">
+import { useEffect, useState } from 'react'
+import { searchWords } from './fakeApi.js'
+
+export function useSearch(keyword) {
+  const [results, setResults] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    setResults([])
+    setError('')
+    setLoading(Boolean(keyword))
+    if (!keyword) return
+
+    const controller = new AbortController()
+    searchWords(keyword, { signal: controller.signal })
+      .then(setResults)
+      .catch((e) => { if (e.name !== 'AbortError') setError(e.message) })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+
+    return () => controller.abort() // 다음 검색이 시작되거나 화면이 사라질 때 취소합니다.
+  }, [keyword])
+
+  return { results, loading, error }
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="optimistic" data-file="App.jsx" data-note="React 19에는 같은 목적의 useOptimistic 훅도 있습니다. 이 예제는 18 이하에서도 쓸 수 있는 방식입니다.">
+import { useRef, useState } from 'react'
+import { saveLike } from './fakeApi.js'
+
+const flip = (post) => ({
+  ...post,
+  liked: !post.liked,
+  likes: post.likes + (post.liked ? -1 : 1),
+})
+
+export default function App() {
+  const saving = useRef(new Set())
+  const [message, setMessage] = useState('')
+  const [posts, setPosts] = useState([
+    { id: 1, title: '성공하는 글', liked: false, likes: 10 },
+    { id: 2, title: '실패하는 글', liked: false, likes: 5 },
+  ])
+  const flipOne = (id) => setPosts((prev) => prev.map((p) => (p.id === id ? flip(p) : p)))
+
+  async function toggle(post) {
+    if (saving.current.has(post.id)) return
+    setMessage('')
+    saving.current.add(post.id)
+    flipOne(post.id) // 먼저 화면을 바꿉니다.
+    try {
+      await saveLike(post.id, !post.liked)
+    } catch (error) {
+      flipOne(post.id) // 실패한 항목만 되돌립니다.
+      setMessage(error.message)
+    } finally {
+      saving.current.delete(post.id)
+    }
+  }
+
+  return (
+    <>
+      {posts.map((post) => (
+        <p key={post.id}>
+          {post.title}{' '}
+          <button aria-pressed={post.liked} onClick={() => toggle(post)}>
+            {post.liked ? '♥' : '♡'} {post.likes}
+          </button>
+        </p>
+      ))}
+      <p role="status">{message}</p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="infinite" data-file="App.jsx">
+import { useEffect, useRef, useState } from 'react'
+import { fetchPage } from './fakeApi.js'
+
+export default function App() {
+  const box = useRef(null)
+  const sentinel = useRef(null)
+  const [items, setItems] = useState([])
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(true)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let ignore = false
+    setLoading(true)
+    fetchPage(page).then((res) => {
+      if (ignore) return
+      setItems((prev) => [...prev, ...res.items])
+      setHasMore(res.hasMore)
+      setLoading(false)
+    })
+    return () => { ignore = true }
+  }, [page])
+
+  // 불러오기가 끝날 때마다 다시 관찰하므로, 표시가 계속 보이면 다음 페이지를 부릅니다.
+  useEffect(() => {
+    if (loading || !hasMore) return
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setPage((p) => p + 1) },
+      { root: box.current, rootMargin: '40px' },
+    )
+    observer.observe(sentinel.current)
+    return () => observer.disconnect()
+  }, [loading, hasMore])
+
+  return (
+    <div ref={box} className="scroll-box" style={{ height: 220, overflow: 'auto' }}>
+      {items.map((n) => <p key={n}>항목 {n}</p>)}
+      {loading && <p>불러오는 중</p>}
+      {!hasMore && <p>마지막입니다.</p>}
+      <div ref={sentinel} style={{ height: 1 }} />
+    </div>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="virtual" data-file="App.jsx">
+import { useState } from 'react'
+
+const ROW = 32
+const HEIGHT = 256
+const EXTRA = 4 // 빠르게 스크롤할 때 빈칸이 보이지 않도록 위아래로 더 그립니다.
+const TOTAL = 10000
+
+export default function App() {
+  const [scrollTop, setScrollTop] = useState(0)
+  const start = Math.max(0, Math.floor(scrollTop / ROW) - EXTRA)
+  const end = Math.min(TOTAL, Math.ceil((scrollTop + HEIGHT) / ROW) + EXTRA)
+  const visible = Array.from({ length: end - start }, (_, i) => start + i)
+
+  return (
+    <>
+      <div
+        className="scroll-box"
+        style={{ height: HEIGHT, overflow: 'auto' }}
+        onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+      >
+        <div style={{ height: TOTAL * ROW, position: 'relative' }}>
+          {visible.map((i) => (
+            <div key={i} className="row" style={{ position: 'absolute', top: i * ROW, height: ROW }}>
+              {i + 1}번째 줄
+            </div>
+          ))}
+        </div>
+      </div>
+      <p>전체 {TOTAL.toLocaleString()}줄 중 {visible.length}줄만 그렸습니다.</p>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="undo" data-file="App.jsx">
+import { useHistory } from './useHistory.js'
+
+export default function App() {
+  const { state: colors, set, undo, redo, canUndo, canRedo } = useHistory([])
+
+  return (
+    <>
+      {['빨강', '파랑', '초록'].map((c) => (
+        <button key={c} onClick={() => set([...colors, c])}>{c}</button>
+      ))}
+      <p>{colors.join(' → ') || '색을 눌러 보세요'}</p>
+      <button disabled={!canUndo} onClick={undo}>실행 취소</button>
+      <button disabled={!canRedo} onClick={redo}>다시 실행</button>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="undo" data-file="useHistory.js">
+import { useReducer } from 'react'
+
+function reducer({ past, state, future }, action) {
+  switch (action.type) {
+    case 'set':
+      return { past: [...past, state].slice(-action.limit), state: action.next, future: [] }
+    case 'undo':
+      if (!past.length) return { past, state, future }
+      return { past: past.slice(0, -1), state: past.at(-1), future: [state, ...future] }
+    case 'redo':
+      if (!future.length) return { past, state, future }
+      return { past: [...past, state], state: future[0], future: future.slice(1) }
+    default:
+      throw new Error(`알 수 없는 동작: ${action.type}`)
+  }
+}
+
+export function useHistory(initial, limit = 50) {
+  const [history, dispatch] = useReducer(reducer, { past: [], state: initial, future: [] })
+  return {
+    state: history.state,
+    set: (next) => dispatch({ type: 'set', next, limit }),
+    undo: () => dispatch({ type: 'undo' }),
+    redo: () => dispatch({ type: 'redo' }),
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
+  }
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="drag-sort" data-file="App.jsx">
+import { useState } from 'react'
+
+export default function App() {
+  const [items, setItems] = useState(['기획', '디자인', '개발', '배포'])
+  const [from, setFrom] = useState(null)
+
+  const move = (a, b) => {
+    if (a === null || b < 0 || b >= items.length) return
+    const next = [...items]
+    next.splice(b, 0, ...next.splice(a, 1))
+    setItems(next)
+  }
+  const onDragStart = (e, i) => {
+    setFrom(i)
+    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('text/plain', String(i)) // Firefox에서 필요합니다.
+  }
+  const onDrop = (e, i) => {
+    e.preventDefault()
+    move(from, i)
+  }
+
+  return items.map((item, i) => (
+    <div
+      key={item}
+      draggable
+      style={{ padding: 6, cursor: 'grab', opacity: from === i ? 0.4 : 1 }}
+      onDragStart={(e) => onDragStart(e, i)}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => onDrop(e, i)}
+      onDragEnd={() => setFrom(null)}
+    >
+      ☰ {item}{' '}
+      <button disabled={i === 0} aria-label={`${item} 위로`} onClick={() => move(i, i - 1)}>↑</button>
+      <button disabled={i === items.length - 1} aria-label={`${item} 아래로`} onClick={() => move(i, i + 1)}>↓</button>
+    </div>
+  ))
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="auth" data-file="App.jsx" data-note="실제로는 BrowserRouter를 쓰고, lazy(() =&gt; import(&#x27;./MyPage.jsx&#x27;))와 Suspense를 더하면 페이지 코드를 필요할 때 불러옵니다.">
+import { startTransition } from 'react'
+import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { AuthProvider, useAuth } from './auth.jsx'
+import LoginPage from './LoginPage.jsx'
+import RequireAuth from './RequireAuth.jsx'
+
+function MyPage() {
+  const { user } = useAuth()
+  return <p>{user.name}님의 페이지입니다.</p>
+}
+
+function Layout() {
+  const { user, setUser } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  const logout = () => {
+    navigate('/')
+    // 라우터의 이동과 함께 반영해야 가드가 로그인 화면으로 보내지 않습니다.
+    startTransition(() => setUser(null))
+  }
+
+  return (
+    <>
+      <nav>
+        <Link to="/">홈</Link> | <Link to="/me">마이페이지</Link>{' '}
+        {user && <button onClick={logout}>로그아웃</button>}
+      </nav>
+      <Routes>
+        <Route path="/" element={<p>누구나 볼 수 있는 홈입니다.</p>} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/me" element={<MyPage />} />
+        </Route>
+      </Routes>
+      <p>현재 주소: {location.pathname + location.search}</p>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <MemoryRouter>
+        <Layout />
+      </MemoryRouter>
+    </AuthProvider>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="auth" data-file="RequireAuth.jsx">
+import { Navigate, Outlet, useLocation } from 'react-router'
+import { useAuth } from './auth.jsx'
+
+export default function RequireAuth() {
+  const { user } = useAuth()
+  const { pathname, search } = useLocation()
+
+  if (user) return <Outlet />
+  return <Navigate to={`/login?redirect=${encodeURIComponent(pathname + search)}`} replace />
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="auth" data-file="LoginPage.jsx">
+import { useNavigate, useSearchParams } from 'react-router'
+import { useAuth } from './auth.jsx'
+
+export default function LoginPage() {
+  const { setUser } = useAuth()
+  const [query] = useSearchParams()
+  const navigate = useNavigate()
+
+  const login = () => {
+    setUser({ name: '홍길동' })
+    const target = query.get('redirect') ?? '/'
+    // 외부 주소로 보내는 공격을 막기 위해 내부 경로만 허용합니다.
+    navigate(/^\/(?![/\\])/.test(target) ? target : '/', { replace: true })
+  }
+
+  return (
+    <>
+      <p>로그인이 필요합니다.</p>
+      <button onClick={login}>로그인</button>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="auth" data-file="auth.jsx">
+import { createContext, useContext, useState } from 'react'
+
+const AuthContext = createContext(null)
+export const useAuth = () => useContext(AuthContext)
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  return <AuthContext value={{ user, setUser }}>{children}</AuthContext>
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="error-boundary" data-file="App.jsx" data-note="오류 경계는 아직 클래스 컴포넌트로만 만들 수 있습니다. 렌더링 중의 오류만 잡으며, 이벤트 처리나 비동기 코드의 오류는 직접 처리해야 합니다.">
+import ErrorBoundary from './ErrorBoundary.jsx'
+import BrokenWidget from './BrokenWidget.jsx'
+
+export default function App() {
+  return (
+    <>
+      <p>바깥 화면은 계속 동작합니다.</p>
+      <ErrorBoundary
+        fallback={(error, retry) => (
+          <>
+            <p>위젯을 표시하지 못했습니다: {error.message}</p>
+            <button onClick={retry}>다시 시도</button>
+          </>
+        )}
+      >
+        <BrokenWidget />
+      </ErrorBoundary>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="error-boundary" data-file="ErrorBoundary.jsx">
+import { Component } from 'react'
+
+export default class ErrorBoundary extends Component {
+  state = { error: null }
+
+  static getDerivedStateFromError(error) {
+    return { error }
+  }
+
+  componentDidCatch(error, info) {
+    // 여기서 오류 수집 도구로 보냅니다. info.componentStack에 위치가 들어 있습니다.
+  }
+
+  retry = () => this.setState({ error: null })
+
+  render() {
+    const { error } = this.state
+    return error ? this.props.fallback(error, this.retry) : this.props.children
+  }
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="error-boundary" data-file="BrokenWidget.jsx">
+import { useState } from 'react'
+
+export default function BrokenWidget() {
+  const [data, setData] = useState({ title: '정상 위젯' })
+
+  return (
+    <>
+      <p>{data.title.toUpperCase()}</p>
+      <button onClick={() => setData({})}>오류 내기</button>
+    </>
+  )
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="form-logic" data-file="fakeApi.js">
+// 서버를 흉내 냅니다. taken@test.com은 이미 가입된 이메일로 처리합니다.
+export async function signUp(values) {
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  if (values.email === 'taken@test.com') {
+    const error = new Error('가입하지 못했습니다.')
+    error.fields = { email: '이미 가입된 이메일입니다.' }
+    throw error
+  }
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="api-client" data-file="api.js">
+const BASE = 'https://jsonplaceholder.typicode.com'
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export class ApiError extends Error {
+  constructor(status, data) {
+    super(`요청 실패 (${status})`)
+    this.name = 'ApiError'
+    this.status = status
+    this.data = data
+  }
+}
+
+async function send(path, { body, timeout = 5000, signal, headers, ...options }) {
+  const controller = new AbortController()
+  const abort = () => controller.abort(signal.reason)
+  if (signal?.aborted) abort()
+  signal?.addEventListener('abort', abort)
+  const timer = setTimeout(
+    () => controller.abort(new DOMException('응답 시간이 초과됐습니다.', 'TimeoutError')),
+    timeout,
+  )
+  try {
+    const res = await fetch(BASE + path, {
+      ...options,
+      signal: controller.signal,
+      headers: {
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        // Authorization: `Bearer ${token}`,
+        ...headers,
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    const text = await res.text()
+    let data = null
+    try { data = text ? JSON.parse(text) : null } catch { data = text }
+    if (!res.ok) throw new ApiError(res.status, data)
+    return data
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', abort)
+  }
+}
+
+export async function request(path, { method = 'GET', retries = 2, ...options } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await send(path, { method, ...options })
+    } catch (error) {
+      const temporary = !(error instanceof ApiError) || error.status >= 500
+      const canRetry = method === 'GET' && temporary && !options.signal?.aborted
+      if (!canRetry || attempt >= retries) throw error
+      await wait(300 * 2 ** attempt)
+    }
+  }
+}
+
+export const api = {
+  get: (path, options) => request(path, options),
+  post: (path, body, options) => request(path, { ...options, method: 'POST', body }),
+  put: (path, body, options) => request(path, { ...options, method: 'PUT', body }),
+  delete: (path, options) => request(path, { ...options, method: 'DELETE' }),
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="race" data-file="fakeApi.js">
+const words = ['리액트', '리덕스', '리스트', '뷰', '뷰엑스', '라우터']
+
+// 짧은 검색어일수록 늦게 응답합니다. 취소하면 fetch처럼 AbortError를 던집니다.
+export function searchWords(keyword, { signal }) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => resolve(words.filter((w) => w.includes(keyword))),
+      keyword.length === 1 ? 1200 : 300,
+    )
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(new DOMException('취소됨', 'AbortError'))
+    })
+  })
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="optimistic" data-file="fakeApi.js">
+// 2번 글은 항상 실패합니다.
+export async function saveLike(id) {
+  await new Promise((resolve) => setTimeout(resolve, 700))
+  if (id === 2) throw new Error('저장하지 못해 되돌렸습니다.')
+}
+</script>
+
+<script type="text/plain" data-framework="react" data-example="infinite" data-file="fakeApi.js">
+const TOTAL = 45
+const SIZE = 15
+
+export async function fetchPage(page) {
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  const start = (page - 1) * SIZE
+  return {
+    items: Array.from({ length: Math.min(SIZE, TOTAL - start) }, (_, i) => start + i + 1),
+    hasMore: page * SIZE < TOTAL,
+  }
+}
+</script>
+
+<script src="assets/catalog.js"></script>
+<script src="assets/playground.js"></script>
+<script src="assets/run-vue2.js"></script>
+<script src="assets/run-vue3.js"></script>
+<script src="assets/run-react.js"></script>
+<script>Playground.start()</script>
+</body>
+</html>
